@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Surprise For You!</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      --ink: #222222;
+      --muted: #666666;
+      --accent: #ff4d6d;
+      --gold: #f5b700;
+      --paper: #fffdf8;
+      --paper-border: #f2dfd0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      user-select: none;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Subtle top instruction pill */
+    .top-hint {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #ececec;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #444;
+      z-index: 40;
+      white-space: nowrap;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-hint.hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-14px);
+      pointer-events: none;
+    }
+
+    /* Mute toggle (discreet) */
+    .sound-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid #ececec;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 95;
+      color: #444;
+    }
+
+    /* Main White Stage */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    /* Hidden Surprise Gift Card sitting BEHIND the balloons */
+    .gift-card-wrap {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      z-index: 10; /* Behind balloons (z-index 20-35) until revealed */
+      cursor: pointer;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+    }
+
+    .gift-card-wrap.revealed {
+      z-index: 50;
+      transform: translate(-50%, -50%) scale(1.06);
+      filter: drop-shadow(0 24px 42px rgba(255, 77, 109, 0.28));
+      animation: giftPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes giftPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1.06); }
+      50% { transform: translate(-50%, -50%) scale(1.11); }
+    }
+
+    .gift-card {
+      width: 196px;
+      height: 132px;
+      background: linear-gradient(135deg, #ff5d8f 0%, #ff8fa3 50%, #ffb703 100%);
+      border-radius: 16px;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      border: 3px solid #fff;
+      overflow: hidden;
+    }
+
+    .gift-ribbon-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 18px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .gift-ribbon-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 18px;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .gift-bow {
+      position: relative;
+      z-index: 2;
+      width: 52px;
+      height: 52px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .gift-label {
+      position: relative;
+      z-index: 2;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 3px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Balloon Elements */
+    .balloon {
+      position: absolute;
+      width: var(--bw, 96px);
+      height: var(--bh, 118px);
+      border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.12) 22%, transparent 45%), var(--bc, #ff5d8f);
+      box-shadow: inset -10px -14px 24px rgba(0,0,0,0.10), 0 12px 24px rgba(0,0,0,0.08);
+      cursor: pointer;
+      z-index: 25;
+      transform: translate(-50%, -50%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      animation: floatY var(--dur, 5s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+
+    /* Shiny specular highlight */
+    .balloon::before {
+      content: "";
+      position: absolute;
+      top: 16%;
+      left: 20%;
+      width: 22%;
+      height: 30%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.48);
+      transform: rotate(24deg);
+    }
+
+    /* Knot at bottom */
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 10px solid var(--bc, #ff5d8f);
+    }
+
+    /* Balloon string */
+    .balloon .string {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 50%;
+      width: 1.5px;
+      height: 70px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.22), rgba(0,0,0,0.03));
+      transform-origin: top center;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    /* Popped state */
+    .balloon.popped {
+      transform: translate(-50%, -50%) scale(1.45);
+      opacity: 0;
+      pointer-events: none;
+      animation: none;
+    }
+
+    /* Special balloon covering the gift card gets a tiny shimmer */
+    .balloon.hero-balloon {
+      z-index: 35;
+      box-shadow: inset -10px -14px 24px rgba(0,0,0,0.10), 0 14px 28px rgba(0,0,0,0.14);
+    }
+
+    @keyframes floatY {
+      from { margin-top: -10px; }
+      to   { margin-top: 10px; }
+    }
+
+    /* Full Birthday Letter Overlay */
+    .letter-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .letter-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-paper {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--paper);
+      border: 2px solid var(--paper-border);
+      border-radius: 22px;
+      padding: 36px 28px 32px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.14);
+      transform: translateY(28px) scale(0.95);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-overlay.open .letter-paper {
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #fff1f3;
+      color: var(--accent);
+      font-size: 28px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(255, 77, 109, 0.14);
+    }
+
+    .letter-to {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .letter-title {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 6vw, 34px);
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .letter-divider {
+      width: 54px;
+      height: 2px;
+      background: var(--accent);
+      opacity: 0.4;
+      margin: 0 auto 18px;
+      border-radius: 2px;
+    }
+
+    .letter-body {
+      font-size: 15.5px;
+      line-height: 1.75;
+      color: #4a4a4a;
+      white-space: pre-wrap;
+      margin-bottom: 24px;
+    }
+
+    .letter-gift-note {
+      display: inline-block;
+      background: #fff8e6;
+      border: 1px dashed #e6be4c;
+      color: #7c5c00;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+    }
+
+    .letter-from {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .close-letter-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #f5efe8;
+      color: #6b5b4e;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-letter-btn:hover {
+      background: #eaded1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="top-hint" id="top-hint">
+    <span>🎈</span>
+    <span id="hint-text">Pop the balloons to find the surprise gift!</span>
+  </div>
+
+  <button class="sound-btn" id="sound-btn" aria-label="Toggle Sound" title="Toggle Sound">
+    <span id="sound-icon">🔊</span>
+  </button>
+
+  <main class="stage" id="stage">
+    <!-- Hidden Surprise Gift Card behind the balloons -->
+    <div class="gift-card-wrap" id="gift-card" role="button" tabindex="0" aria-label="Open your surprise gift card">
+      <div class="gift-card">
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-ribbon-h"></div>
+        <div class="gift-bow">🎁</div>
+        <div class="gift-label">Tap to Open</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Birthday Letter Modal -->
+  <div class="letter-overlay" id="letter-overlay" role="dialog" aria-modal="true" aria-labelledby="letter-title">
+    <article class="letter-paper">
+      <button class="close-letter-btn" id="close-letter-btn" aria-label="Close letter">×</button>
+      <div class="letter-badge">🎂</div>
+      <div class="letter-to" id="letter-to">Dear Friend</div>
+      <h1 class="letter-title" id="letter-title">Happy Birthday!</h1>
+      <div class="letter-divider"></div>
+      <p class="letter-body" id="letter-body"></p>
+      <div class="letter-gift-note" id="letter-gift-note" style="display:none;"></div>
+      <div class="letter-from" id="letter-from">With love</div>
+    </article>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. READ URL PARAMETERS
+       ===================================================================== */
+    const params = new URLSearchParams(window.location.search);
+    const data = {
+      to: params.get("to") || "Dear Friend",
+      from: params.get("from") || "With lots of love",
+      title: params.get("title") || "Happy Birthday!",
+      msg: params.get("msg") || "Wishing you a day bursting with laughter, sweet surprises, and all the happiness your heart can hold.\n\nMay the year ahead bring you bright adventures, wonderful memories, and every dream come true!",
+      gift: params.get("gift") || ""
+    };
+
+    document.getElementById("letter-to").textContent = data.to;
+    document.getElementById("letter-title").textContent = data.title;
+    document.getElementById("letter-body").textContent = data.msg;
+    document.getElementById("letter-from").textContent = data.from;
+    document.title = data.title + " — For " + data.to;
+
+    const giftNoteEl = document.getElementById("letter-gift-note");
+    if (data.gift.trim()) {
+      giftNoteEl.textContent = "🎁 " + data.gift.trim();
+      giftNoteEl.style.display = "inline-block";
+    }
+
+    /* =====================================================================
+       2. SOUND EFFECTS (Web Audio API - zero external files)
+       ===================================================================== */
+    let soundOn = true;
+    let audioCtx = null;
+
+    function getAudio() {
+      if (!soundOn) return null;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playPop() {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(280 + Math.random() * 140, now);
+      osc.frequency.exponentialRampToValueAtTime(60, now + 0.09);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+
+    function playChime() {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now + i * 0.11);
+        gain.gain.setValueAtTime(0.001, now + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.11 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.9);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.11);
+        osc.stop(now + i * 0.11 + 0.95);
+      });
+    }
+
+    document.getElementById("sound-btn").addEventListener("click", () => {
+      soundOn = !soundOn;
+      document.getElementById("sound-icon").textContent = soundOn ? "🔊" : "🔇";
+    });
+
+    /* =====================================================================
+       3. CONFETTI ENGINE
+       ===================================================================== */
+    const canvas = document.getElementById("confetti-canvas");
+    const cctx = canvas.getContext("2d");
+    let confetti = [];
+    let rafId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    const COLORS = ["#ff4d6d", "#ff9f1c", "#ffd166", "#06d6a0", "#118ab2", "#8338ec", "#ff70a6", "#4cc9f0"];
+
+    function burstConfetti(x, y, count = 45) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 7.5;
+        confetti.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          w: 7 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.25,
+          life: 90 + Math.random() * 60
+        });
+      }
+      if (!rafId) tickConfetti();
+    }
+
+    function tickConfetti() {
+      cctx.clearRect(0, 0, canvas.width, canvas.height);
+      confetti = confetti.filter(p => p.life > 0);
+      for (const p of confetti) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.vx *= 0.99;
+        p.rot += p.vr;
+        p.life--;
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot);
+        cctx.globalAlpha = Math.min(1, p.life / 35);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cctx.restore();
+      }
+      if (confetti.length > 0) {
+        rafId = requestAnimationFrame(tickConfetti);
+      } else {
+        rafId = null;
+      }
+    }
+
+    /* =====================================================================
+       4. GENERATE COLORFUL BALLOONS ON WHITE BACKGROUND
+       ===================================================================== */
+    const stage = document.getElementById("stage");
+    const giftCardWrap = document.getElementById("gift-card");
+    const hintText = document.getElementById("hint-text");
+    const topHint = document.getElementById("top-hint");
+    let giftRevealed = false;
+
+    const BALLOON_PALETTE = [
+      "#ff4d6d", "#ff9f1c", "#ffd166", "#06d6a0",
+      "#3a86ff", "#8338ec", "#ff70a6", "#4cc9f0",
+      "#f72585", "#43aa8b", "#f94144", "#577590"
+    ];
+
+    // Scattered positions around the screen (percentage based)
+    const positions = [
+      { x: 14, y: 24, s: 0.92 }, { x: 28, y: 18, s: 1.05 }, { x: 46, y: 20, s: 0.96 },
+      { x: 64, y: 18, s: 1.04 }, { x: 82, y: 24, s: 0.95 }, { x: 12, y: 48, s: 1.0 },
+      { x: 26, y: 44, s: 0.9 },  { x: 74, y: 44, s: 0.95 }, { x: 88, y: 50, s: 1.02 },
+      { x: 16, y: 74, s: 1.02 }, { x: 32, y: 72, s: 0.94 }, { x: 50, y: 78, s: 1.0 },
+      { x: 68, y: 72, s: 0.92 }, { x: 84, y: 74, s: 0.98 }, { x: 39, y: 36, s: 0.88 },
+      { x: 61, y: 36, s: 0.88 }, { x: 41, y: 61, s: 0.88 }, { x: 59, y: 61, s: 0.88 }
+    ];
+
+    function createBalloon(cfg, isHero = false) {
+      const b = document.createElement("div");
+      b.className = "balloon" + (isHero ? " hero-balloon" : "");
+      const color = isHero ? "#ff4d6d" : BALLOON_PALETTE[Math.floor(Math.random() * BALLOON_PALETTE.length)];
+      const baseW = isHero ? 154 : Math.round(88 * cfg.s);
+      const baseH = isHero ? 186 : Math.round(108 * cfg.s);
+
+      b.style.setProperty("--bc", color);
+      b.style.setProperty("--bw", baseW + "px");
+      b.style.setProperty("--bh", baseH + "px");
+      b.style.setProperty("--dur", (3.8 + Math.random() * 2.4).toFixed(2) + "s");
+      b.style.setProperty("--delay", (-Math.random() * 3).toFixed(2) + "s");
+      b.style.left = cfg.x + "%";
+      b.style.top = cfg.y + "%";
+
+      const str = document.createElement("div");
+      str.className = "string";
+      b.appendChild(str);
+
+      b.addEventListener("click", (e) => {
+        if (b.classList.contains("popped")) return;
+        b.classList.add("popped");
+        playPop();
+        const rect = b.getBoundingClientRect();
+        burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, isHero ? 90 : 32);
+
+        if (isHero && !giftRevealed) {
+          giftRevealed = true;
+          giftCardWrap.classList.add("revealed");
+          hintText.textContent = "Tap the gift card to open your birthday letter!";
+        }
+      });
+
+      stage.appendChild(b);
+    }
+
+    // Create background/surrounding balloons
+    positions.forEach(p => createBalloon(p, false));
+
+    // Create the special Hero Balloon right over the hidden surprise gift card
+    createBalloon({ x: 50, y: 50, s: 1.4 }, true);
+
+    /* =====================================================================
+       5. OPEN BIRTHDAY LETTER WHEN GIFT CARD IS CLICKED
+       ===================================================================== */
+    const overlay = document.getElementById("letter-overlay");
+    const closeBtn = document.getElementById("close-letter-btn");
+
+    function openLetter() {
+      if (!giftRevealed) return;
+      overlay.classList.add("open");
+      topHint.classList.add("hidden");
+      playChime();
+      burstConfetti(window.innerWidth / 2, window.innerHeight / 2, 110);
+    }
+
+    giftCardWrap.addEventListener("click", openLetter);
+    giftCardWrap.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openLetter();
+      }
+    });
+
+    closeBtn.addEventListener("click", () => {
+      overlay.classList.remove("open");
+    });
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) overlay.classList.remove("open");
+    });
+  </script>
+</body>
+</html>
