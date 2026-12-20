@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Card Maker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #0b192c, #17332a);
+      color: #fff9ee;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .panel {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(16, 33, 52, 0.92);
+      border: 1px solid rgba(247, 215, 116, 0.35);
+      border-radius: 20px;
+      padding: 22px;
+      height: fit-content;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    h1 { font-size: 20px; color: #f7d774; margin-bottom: 6px; }
+    p.sub { font-size: 13px; color: rgba(255,249,238,0.75); margin-bottom: 18px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f7d774;
+      margin: 12px 0 6px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(247, 215, 116, 0.3);
+      background: #0a1422;
+      color: #fff9ee;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-wa { background: #25d366; color: #0b2414; }
+    .btn-copy { background: #f7d774; color: #2b1810; }
+    .btn-preview {
+      background: transparent;
+      color: #f7d774;
+      border: 1px solid rgba(247, 215, 116, 0.45);
+    }
+    .preview-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0a1422;
+      font-size: 12px;
+      color: rgba(255,249,238,0.82);
+      word-break: break-all;
+      line-height: 1.45;
+    }
+    .toast {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #7ee2a8;
+      min-height: 16px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>Christmas Card Maker 🎄</h1>
+    <p class="sub">Personalize the holiday note, then share straight to WhatsApp.</p>
+
+    <label for="toInput">To (Recipient's Name)</label>
+    <input id="toInput" type="text" placeholder="e.g., Everyone" value="My Friend" />
+
+    <label for="msgInput">Christmas Message</label>
+    <textarea id="msgInput">Wishing you cozy evenings, bright mornings, and a joyful new year ahead. 🎄✨</textarea>
+
+    <label for="fromInput">From</label>
+    <input id="fromInput" type="text" placeholder="e.g., From Our Family" value="With warm wishes" />
+
+    <label for="phoneInput">WhatsApp Number (optional, with country code)</label>
+    <input id="phoneInput" type="tel" placeholder="e.g., 919876543210" />
+
+    <div class="actions">
+      <a class="btn btn-wa" id="waLink" href="#" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
+      <button class="btn btn-copy" id="copyBtn" type="button">📋 Copy Message</button>
+      <a class="btn btn-preview" id="previewLink" href="#" target="_blank" rel="noopener">👁 Preview Card</a>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="preview-box" id="urlBox"></div>
+  </main>
+
+  <script>
+    // Update this once to match your live GitHub Pages URL
+    const CARD_BASE_URL = 'https://skourmail.github.io/deltagamma-cards/ChristmasCard.html';
+
+    const toInput = document.getElementById('toInput');
+    const msgInput = document.getElementById('msgInput');
+    const fromInput = document.getElementById('fromInput');
+    const phoneInput = document.getElementById('phoneInput');
+    const waLink = document.getElementById('waLink');
+    const previewLink = document.getElementById('previewLink');
+    const copyBtn = document.getElementById('copyBtn');
+    const urlBox = document.getElementById('urlBox');
+    const toast = document.getElementById('toast');
+
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    let fullMessage = '';
+
+    function updateLinks() {
+      const payload = {
+        to: toInput.value.trim(),
+        msg: msgInput.value.trim(),
+        from: fromInput.value.trim()
+      };
+      const encoded = encodePayload(payload);
+      const cardUrl = `${CARD_BASE_URL}?c=${encoded}`;
+      fullMessage = `Merry Christmas${payload.to ? ', ' + payload.to : ''}! 🎄\nTap the ornaments to light up your tree and read my note:\n${cardUrl}`;
+
+      const cleanPhone = phoneInput.value.replace(/\D/g, '');
+      const waBase = cleanPhone ? `https://wa.me/${cleanPhone}` : 'https://wa.me/';
+      waLink.href = `${waBase}?text=${encodeURIComponent(fullMessage)}`;
+      previewLink.href = cardUrl;
+      urlBox.textContent = cardUrl;
+    }
+
+    copyBtn.addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullMessage).then(() => {
+          toast.textContent = 'Message copied!';
+          setTimeout(() => (toast.textContent = ''), 2200);
+        }).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = fullMessage;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast.textContent = 'Message copied!';
+      } catch (e) {
+        toast.textContent = 'Select and copy the link above.';
+      }
+      document.body.removeChild(ta);
+      setTimeout(() => (toast.textContent = ''), 2200);
+    }
+
+    [toInput, msgInput, fromInput, phoneInput].forEach((el) => {
+      el.addEventListener('input', updateLinks);
+    });
+    updateLinks();
+  </script>
+</body>
+</html>
