@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas — Light the Tree & Open Your Gift</title>
+
+  <!-- Open Graph tags for WhatsApp preview (replace og:image with an absolute https:// URL) -->
+  <meta property="og:title" content="A Magical Christmas Surprise for You 🎄🎅" />
+  <meta property="og:description" content="Light the tree bulbs, spot Santa at the window, and open your scratch-off gift!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://deltagamma-cards.github.io/christmas-santa-preview.png" />
+
+  <style>
+    :root {
+      --wall-top: #3e2723;
+      --wall-bot: #241413;
+      --floor: #4a2e20;
+      --gold: #f8d97c;
+      --cream: #fff8ee;
+      --crimson: #c93b4b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: Georgia, "Times New Roman", serif;
+      background: linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bot) 74%, var(--floor) 74%, #2e1b12 100%);
+      color: var(--cream);
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .audio-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 248, 238, 0.14);
+      border: 1px solid rgba(248, 217, 124, 0.45);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      z-index: 40;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 10px;
+      z-index: 10;
+    }
+
+    .eyebrow {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 25px;
+      font-weight: normal;
+      color: var(--cream);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .status-line {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      color: rgba(255, 248, 238, 0.85);
+      margin-top: 4px;
+      min-height: 19px;
+    }
+
+    /* Cozy Room Scene: Tree on left, Open Window on right */
+    .scene {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      height: 360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 10px 26px;
+    }
+
+    /* Baseboard line */
+    .scene::after {
+      content: "";
+      position: absolute;
+      left: -10px;
+      right: -10px;
+      bottom: 24px;
+      height: 8px;
+      background: #2b1812;
+      border-top: 1px solid rgba(248, 217, 124, 0.22);
+      z-index: 0;
+    }
+
+    /* Green-Gradient Christmas Tree */
+    .tree-box {
+      position: relative;
+      width: 210px;
+      height: 310px;
+      z-index: 5;
+      flex-shrink: 0;
+    }
+
+    .star {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 36px;
+      filter: grayscale(0.8) brightness(0.7);
+      transition: transform 0.5s ease, filter 0.5s ease;
+      z-index: 8;
+    }
+
+    .star.lit {
+      filter: drop-shadow(0 0 16px #ffe066) drop-shadow(0 0 32px #ffbe0b);
+      transform: translateX(-50%) scale(1.2);
+    }
+
+    .tier {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .tier-1 {
+      top: 34px;
+      width: 112px;
+      height: 86px;
+      background: linear-gradient(160deg, #52b788 0%, #2d6a4f 58%, #1b4332 100%);
+      z-index: 4;
+    }
+
+    .tier-2 {
+      top: 86px;
+      width: 158px;
+      height: 108px;
+      background: linear-gradient(160deg, #40916c 0%, #235c43 56%, #143628 100%);
+      z-index: 3;
+    }
+
+    .tier-3 {
+      top: 148px;
+      width: 204px;
+      height: 126px;
+      background: linear-gradient(160deg, #2d6a4f 0%, #1b4332 58%, #0e281d 100%);
+      z-index: 2;
+    }
+
+    .trunk {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 40px;
+      background: linear-gradient(90deg, #3d2215, #6c3e26, #3d2215);
+      border-radius: 3px;
+      z-index: 1;
+    }
+
+    /* Clickable Tree Bulbs */
+    .bulb {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      background: radial-gradient(circle at 30% 30%, #7d8590, #343a40);
+      cursor: pointer;
+      z-index: 9;
+      transition: transform 0.25s ease, box-shadow 0.35s ease, background 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 5px;
+      background: #c5a15b;
+      border-radius: 2px;
+    }
+
+    .bulb:active { transform: scale(0.9); }
+
+    .bulb.lit { transform: scale(1.14); border-color: #fffbe6; }
+    .bulb.red.lit {
+      background: radial-gradient(circle at 30% 30%, #ffb3ba, #d9384a);
+      box-shadow: 0 0 14px #ff5c6c, 0 0 28px rgba(217, 56, 74, 0.8);
+    }
+    .bulb.gold.lit {
+      background: radial-gradient(circle at 30% 30%, #fff6bf, #f2b705);
+      box-shadow: 0 0 14px #ffe066, 0 0 28px rgba(242, 183, 5, 0.8);
+    }
+    .bulb.blue.lit {
+      background: radial-gradient(circle at 30% 30%, #d4f1ff, #38b6ff);
+      box-shadow: 0 0 14px #72d1ff, 0 0 28px rgba(56, 182, 255, 0.8);
+    }
+
+    /* Open Window with Night Sky */
+    .window-wrap {
+      position: relative;
+      width: 142px;
+      height: 205px;
+      margin-bottom: 72px;
+      z-index: 4;
+      flex-shrink: 0;
+    }
+
+    .window-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border: 8px solid #6b442a;
+      border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(180deg, #071326 0%, #102542 62%, #1d3c5c 100%);
+      overflow: hidden;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.65), 0 12px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .moon {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffde6, #f4d35e);
+      box-shadow: 0 0 18px rgba(244, 211, 94, 0.65);
+    }
+
+    .sky-star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle 2.4s infinite ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .snow-dot {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10px); opacity: 0; }
+      15% { opacity: 0.9; }
+      100% { transform: translateY(195px); opacity: 0.2; }
+    }
+
+    /* Opened shutters on sides */
+    .shutter {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 14px;
+      background: linear-gradient(90deg, #52321e, #7c4d30);
+      border: 1px solid #3a2214;
+      z-index: 6;
+    }
+    .shutter.left { left: -12px; border-radius: 4px 0 0 4px; transform: perspective(180px) rotateY(-28deg); }
+    .shutter.right { right: -12px; border-radius: 0 4px 4px 0; transform: perspective(180px) rotateY(28deg); }
+
+    .sill {
+      position: absolute;
+      bottom: -10px;
+      left: -8px;
+      right: -8px;
+      height: 12px;
+      background: linear-gradient(180deg, #8c5a3c, #5c3721);
+      border-radius: 3px;
+      z-index: 7;
+    }
+
+    /* Santa Face popping up in window */
+    .santa {
+      position: absolute;
+      bottom: -115px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 74px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+      transition: bottom 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+    }
+
+    .santa.show { bottom: -6px; }
+
+    /* Dropped Gift Box */
+    .gift-btn {
+      position: absolute;
+      left: 192px;
+      bottom: 330px;
+      width: 68px;
+      height: 62px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 12;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gift-btn.dropped {
+      opacity: 1;
+      pointer-events: auto;
+      animation: dropGift 0.9s cubic-bezier(0.34, 1.38, 0.64, 1) forwards;
+    }
+
+    @keyframes dropGift {
+      0% { bottom: 330px; transform: scale(0.7) rotate(-10deg); }
+      70% { bottom: 16px; transform: scale(1.06) rotate(4deg); }
+      100% { bottom: 16px; transform: scale(1) rotate(0deg); }
+    }
+
+    .gift-body {
+      position: relative;
+      width: 68px;
+      height: 50px;
+      background: linear-gradient(135deg, #e63946, #b51f2e);
+      border-radius: 6px;
+      margin-top: 12px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .gift-body::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 12px;
+      transform: translateX(-50%);
+      background: var(--gold);
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 4px;
+      left: -4px;
+      width: 76px;
+      height: 16px;
+      background: linear-gradient(135deg, #ff5d6c, #c92a39);
+      border-radius: 4px;
+      border-bottom: 2px solid rgba(0,0,0,0.18);
+      transition: transform 0.45s ease;
+    }
+
+    .gift-lid::before {
+      content: "🎀";
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 22px;
+    }
+
+    .gift-btn.opened .gift-lid {
+      transform: translateY(-22px) rotate(-18deg);
+    }
+
+    .gift-pulse {
+      animation: wiggle 1.4s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+    }
+
+    /* Floating Heart */
+    .floating-heart {
+      position: fixed;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%) scale(0);
+      font-size: 86px;
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      filter: drop-shadow(0 0 24px rgba(255, 77, 109, 0.85));
+    }
+
+    .floating-heart.pop {
+      animation: heartRise 1.5s ease-out forwards;
+    }
+
+    @keyframes heartRise {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.3); }
+      25% { opacity: 1; transform: translate(-50%, -30px) scale(1.25); }
+      75% { opacity: 1; transform: translate(-50%, -120px) scale(1.05); }
+      100% { opacity: 0; transform: translate(-50%, -180px) scale(1.3); }
+    }
+
+    /* Scratch Card Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 8, 12, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #2b1815;
+      border: 1px solid rgba(248, 217, 124, 0.45);
+      border-radius: 24px;
+      padding: 22px 18px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-title {
+      font-size: 21px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .modal-sub {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      color: rgba(255, 248, 238, 0.75);
+      margin-bottom: 14px;
+    }
+
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 190px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(155deg, #fffdf8, #f8ece0);
+      color: #2f1b18;
+      border: 2px solid #d4a644;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .wish-text {
+      font-size: 17px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+    }
+
+    .wish-from {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #a62c3a;
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      transition: opacity 0.55s ease;
+    }
+
+    #scratchCanvas.revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scratch-status {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      color: rgba(255, 248, 238, 0.78);
+      margin-top: 10px;
+      min-height: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .pill-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .pill-gold { background: var(--gold); color: #2b1810; }
+    .pill-outline {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid rgba(255, 248, 238, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <button class="audio-btn" id="audioToggle" type="button">🔊 Sound On</button>
+
+  <header class="header">
+    <div class="eyebrow">Holiday Surprise</div>
+    <h1 id="headline">Merry Christmas!</h1>
+    <div class="status-line" id="statusLine">Tap all 6 bulbs on the tree to turn on the lights ✨</div>
+  </header>
+
+  <section class="scene">
+    <!-- Christmas Tree with Green Gradients -->
+    <div class="tree-box">
+      <div class="star" id="treeStar">⭐</div>
+      <div class="tier tier-1"></div>
+      <div class="tier tier-2"></div>
+      <div class="tier tier-3"></div>
+      <div class="trunk"></div>
+
+      <button class="bulb gold" style="top:80px; left:93px;" aria-label="Bulb 1"></button>
+      <button class="bulb red" style="top:132px; left:60px;" aria-label="Bulb 2"></button>
+      <button class="bulb blue" style="top:144px; left:126px;" aria-label="Bulb 3"></button>
+      <button class="bulb red" style="top:202px; left:40px;" aria-label="Bulb 4"></button>
+      <button class="bulb gold" style="top:210px; left:96px;" aria-label="Bulb 5"></button>
+      <button class="bulb blue" style="top:204px; left:148px;" aria-label="Bulb 6"></button>
+    </div>
+
+    <!-- Open Window showing Night Sky -->
+    <div class="window-wrap">
+      <div class="shutter left"></div>
+      <div class="shutter right"></div>
+      <div class="window-frame" id="windowFrame">
+        <div class="moon"></div>
+        <div class="sky-star" style="top:22px; left:18px; animation-delay:0s;"></div>
+        <div class="sky-star" style="top:48px; left:48px; animation-delay:0.7s;"></div>
+        <div class="sky-star" style="top:36px; left:80px; animation-delay:1.3s;"></div>
+        <div class="sky-star" style="top:76px; left:24px; animation-delay:0.4s;"></div>
+        <div class="sky-star" style="top:68px; right:26px; animation-delay:1.1s;"></div>
+        <div class="santa" id="santaFace" aria-label="Santa Claus">🎅</div>
+      </div>
+      <div class="sill"></div>
+    </div>
+
+    <!-- Gift Box Dropped by Santa -->
+    <button class="gift-btn" id="giftBtn" type="button" aria-label="Open gift box">
+      <div class="gift-lid"></div>
+      <div class="gift-body"></div>
+    </button>
+  </section>
+
+  <div class="floating-heart" id="floatingHeart">❤️</div>
+
+  <!-- Scratch Card Reveal Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modalTitle">A Gift for You ❤️</h2>
+      <p class="modal-sub">Scratch the gold foil below to reveal your Christmas wish</p>
+
+      <div class="scratch-wrap" id="scratchWrap">
+        <div class="wish-text" id="wishText">Wishing you warmth, laughter, and a magical Christmas filled with love!</div>
+        <div class="wish-from" id="wishFrom">— With Love ❤️</div>
+        <canvas id="scratchCanvas"></canvas>
+      </div>
+
+      <div class="scratch-status" id="scratchStatus">0% scratched</div>
+      <div class="modal-actions">
+        <button class="pill-btn pill-gold" id="revealBtn" type="button" style="display:none;">Reveal Wish</button>
+        <button class="pill-btn pill-outline" id="closeModal" type="button">Back to Scene</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function decodePayload(encoded) {
+      const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const defaultData = {
+      to: '',
+      from: 'With Love ❤️',
+      msg: 'Wishing you warmth, laughter, and a magical Christmas filled with love!'
+    };
+
+    let data = defaultData;
+    const rawC = params.get('c');
+    if (rawC) {
+      try {
+        data = { ...defaultData, ...decodePayload(rawC) };
+      } catch (e) {
+        data = defaultData;
+      }
+    }
+
+    const headlineText = data.to ? `Merry Christmas, ${data.to}!` : 'Merry Christmas!';
+    document.getElementById('headline').textContent = headlineText;
+    document.getElementById('modalTitle').textContent = data.to ? `For ${data.to} ❤️` : 'A Gift for You ❤️';
+    document.getElementById('wishText').textContent = data.msg || defaultData.msg;
+    document.getElementById('wishFrom').textContent = data.from ? `— ${data.from}` : '';
+
+    // Add gentle snowflakes inside the night window
+    const windowFrame = document.getElementById('windowFrame');
+    for (let i = 0; i < 14; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'snow-dot';
+      dot.style.left = `${Math.random() * 126}px`;
+      dot.style.animationDuration = `${3 + Math.random() * 3.5}s`;
+      dot.style.animationDelay = `${Math.random() * 4}s`;
+      windowFrame.appendChild(dot);
+    }
+
+    // Web Audio API chimes
+    let soundEnabled = true;
+    const audioToggle = document.getElementById('audioToggle');
+    audioToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      audioToggle.textContent = soundEnabled ? '🔊 Sound On' : '🔇 Muted';
+    });
+
+    function playTone(freq, delay = 0, duration = 0.42) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + delay;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.04);
+      } catch (e) {}
+    }
+
+    // Step 1: Turn on bulbs -> Santa appears + Gift drops
+    const bulbs = Array.from(document.querySelectorAll('.bulb'));
+    const treeStar = document.getElementById('treeStar');
+    const santaFace = document.getElementById('santaFace');
+    const giftBtn = document.getElementById('giftBtn');
+    const statusLine = document.getElementById('statusLine');
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    let litCount = 0;
+
+    bulbs.forEach((bulb, idx) => {
+      bulb.addEventListener('click', () => {
+        if (bulb.classList.contains('lit')) return;
+        bulb.classList.add('lit');
+        playTone(scale[idx]);
+        litCount++;
+
+        if (litCount < bulbs.length) {
+          statusLine.textContent = `${litCount} of ${bulbs.length} bulbs glowing ✨`;
+        } else {
+          treeStar.classList.add('lit');
+          santaFace.classList.add('show');
+          statusLine.textContent = '🎅 Ho Ho Ho! Santa left a gift — tap it!';
+          [659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.11, 0.55));
+          setTimeout(() => {
+            giftBtn.classList.add('dropped');
+            setTimeout(() => giftBtn.classList.add('gift-pulse'), 950);
+          }, 550);
+        }
+      });
+    });
+
+    // Step 2: Click Gift -> Heart floats out + Scratch card opens
+    const floatingHeart = document.getElementById('floatingHeart');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    let foilInitialized = false;
+
+    giftBtn.addEventListener('click', () => {
+      giftBtn.classList.remove('gift-pulse');
+      giftBtn.classList.add('opened');
+      floatingHeart.classList.remove('pop');
+      void floatingHeart.offsetWidth;
+      floatingHeart.classList.add('pop');
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.09, 0.5));
+
+      setTimeout(() => {
+        modalBackdrop.classList.add('show');
+        if (!foilInitialized) {
+          initFoil();
+          foilInitialized = true;
+        }
+      }, 650);
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      modalBackdrop.classList.remove('show');
+    });
+
+    // Step 3: Scratch-off Gold Foil Canvas
+    const scratchWrap = document.getElementById('scratchWrap');
+    const scratchCanvas = document.getElementById('scratchCanvas');
+    const sctx = scratchCanvas.getContext('2d');
+    const scratchStatus = document.getElementById('scratchStatus');
+    const revealBtn = document.getElementById('revealBtn');
+    let isDrawing = false;
+    let isRevealed = false;
+    let moves = 0;
+
+    function initFoil() {
+      const rect = scratchWrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      scratchCanvas.width = rect.width * dpr;
+      scratchCanvas.height = rect.height * dpr;
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const grad = sctx.createLinearGradient(0, 0, rect.width, rect.height);
+      grad.addColorStop(0, '#c8963e');
+      grad.addColorStop(0.4, '#f8e1a2');
+      grad.addColorStop(0.7, '#b8822d');
+      grad.addColorStop(1, '#f3d280');
+      sctx.globalCompositeOperation = 'source-over';
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, rect.width, rect.height);
+
+      sctx.fillStyle = '#4a2e0d';
+      sctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
+      sctx.textAlign = 'center';
+      sctx.fillText('✨ SCRATCH FOR WISHES ✨', rect.width / 2, rect.height / 2 - 4);
+      sctx.font = '12px system-ui, -apple-system, sans-serif';
+      sctx.fillText('Rub with your finger or mouse', rect.width / 2, rect.height / 2 + 16);
+    }
+
+    function getPos(e) {
+      const rect = scratchCanvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+    }
+
+    function scratch(e) {
+      if (!isDrawing || isRevealed) return;
+      e.preventDefault();
+      const { x, y } = getPos(e);
+      sctx.globalCompositeOperation = 'destination-out';
+      sctx.beginPath();
+      sctx.arc(x, y, 25, 0, Math.PI * 2);
+      sctx.fill();
+      moves++;
+      if (moves % 6 === 0) checkProgress();
+    }
+
+    function checkProgress() {
+      const pixels = sctx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+      let cleared = 0, total = 0;
+      for (let i = 3; i < pixels.length; i += 64) {
+        total++;
+        if (pixels[i] < 128) cleared++;
+      }
+      const pct = Math.min(100, Math.round((cleared / total) * 100));
+      scratchStatus.textContent = `${pct}% scratched`;
+      if (pct >= 12 && !isRevealed) revealBtn.style.display = 'inline-block';
+      if (pct >= 52 && !isRevealed) finishReveal();
+    }
+
+    function finishReveal() {
+      isRevealed = true;
+      scratchCanvas.classList.add('revealed');
+      revealBtn.style.display = 'none';
+      scratchStatus.textContent = '🎄 Merry Christmas! 🎄';
+      playTone(1046.5, 0, 0.6);
+    }
+
+    revealBtn.addEventListener('click', finishReveal);
+    scratchCanvas.addEventListener('mousedown', (e) => { isDrawing = true; scratch(e); });
+    window.addEventListener('mouseup', () => { isDrawing = false; });
+    scratchCanvas.addEventListener('mousemove', scratch);
+    scratchCanvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); }, { passive: false });
+    scratchCanvas.addEventListener('touchmove', scratch, { passive: false });
+    scratchCanvas.addEventListener('touchend', () => { isDrawing = false; });
+  </script>
+</body>
+</html>
