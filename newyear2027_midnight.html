@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Stroke of Midnight — Happy New Year 2027</title>
+
+  <!-- Open Graph tags for WhatsApp preview (replace og:image with an absolute https:// URL) -->
+  <meta property="og:title" content="The Stroke of Midnight — Happy New Year 2027 ✨🥂" />
+  <meta property="og:description" content="Set the clock to midnight, watch the fireworks, pop the champagne, and launch your 2027 wish!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://deltagamma-cards.github.io/newyear2027-preview.png" />
+
+  <style>
+    :root {
+      --sky-1: #04091a;
+      --sky-2: #0c1a3a;
+      --sky-3: #1b284d;
+      --gold: #f5d27a;
+      --gold-deep: #c9972e;
+      --coral: #ff7b6b;
+      --silver: #e6ecf5;
+      --cream: #fff9ee;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 55%, var(--sky-3) 100%);
+      color: var(--cream);
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+      position: relative;
+    }
+
+    canvas#fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .top-controls {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .ctrl-btn {
+      pointer-events: auto;
+      background: rgba(10, 20, 44, 0.55);
+      border: 1px solid rgba(245, 210, 122, 0.4);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .scene-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 249, 238, 0.25);
+      transition: all 0.35s ease;
+    }
+    .dot.active {
+      width: 18px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(245, 210, 122, 0.7);
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 58px 20px 28px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+      z-index: 10;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .eyebrow {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .prompt-text {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      color: rgba(255, 249, 238, 0.9);
+      max-width: 330px;
+      margin: 0 auto 14px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .time-badge {
+      font-family: "Courier New", monospace;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      background: rgba(6, 12, 30, 0.6);
+      border: 1px solid rgba(245, 210, 122, 0.4);
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      box-shadow: 0 0 18px rgba(245, 210, 122, 0.2);
+    }
+
+    /* Scene 1: Clock Tower & City Skyline */
+    .clock-tower {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #1b284d 0%, #09132b 76%, #050a18 100%);
+      border: 6px solid var(--gold);
+      box-shadow:
+        0 0 36px rgba(245, 210, 122, 0.32),
+        inset 0 0 28px rgba(245, 210, 122, 0.18);
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .clock-tick {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      width: 2px;
+      height: 11px;
+      background: rgba(245, 210, 122, 0.55);
+      transform-origin: 50% 96px;
+    }
+    .clock-tick.major {
+      width: 3px;
+      height: 16px;
+      background: var(--gold);
+    }
+
+    .clock-num {
+      position: absolute;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--gold);
+      transform: translate(-50%, -50%);
+    }
+
+    .hand {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      transform-origin: 50% 100%;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .hand-hour {
+      width: 6px;
+      height: 54px;
+      margin-left: -3px;
+      background: var(--gold-deep);
+      transform: rotate(358deg);
+    }
+
+    .hand-minute {
+      width: 4px;
+      height: 78px;
+      margin-left: -2px;
+      background: linear-gradient(180deg, #fff6d1, var(--gold));
+      box-shadow: 0 0 10px rgba(245, 210, 122, 0.75);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .clock-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+      z-index: 5;
+    }
+
+    .skyline {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      padding: 0 8px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .bldg {
+      background: #060b18;
+      border-top: 1px solid rgba(245, 210, 122, 0.12);
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 7px 5px;
+    }
+    .bldg-win {
+      width: 5px;
+      height: 6px;
+      border-radius: 1px;
+      background: rgba(245, 210, 122, 0.08);
+      transition: background 0.5s ease, box-shadow 0.5s ease;
+    }
+    .bldg-win.lit {
+      background: #ffd97d;
+      box-shadow: 0 0 8px #ffd97d;
+    }
+
+    .hint-pill {
+      margin-top: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      color: var(--gold);
+      background: rgba(245, 210, 122, 0.12);
+      border: 1px solid rgba(245, 210, 122, 0.35);
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Scene 4 (Step 2): Finale + Champagne Bottle */
+    .finale-banner {
+      font-size: 30px;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fff5cc, #f5d27a, #ff9a8b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 20px rgba(245, 210, 122, 0.25);
+    }
+
+    .champagne-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      touch-action: none;
+    }
+
+    .bottle-btn {
+      font-size: 76px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transform: rotate(-18deg);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bottle-btn.popped {
+      transform: rotate(-42deg) scale(1.1);
+    }
+
+    .message-card {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(10, 18, 38, 0.82);
+      border: 1px solid rgba(245, 210, 122, 0.5);
+      border-radius: 22px;
+      padding: 20px 18px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+      display: none;
+      animation: fadeUp 0.65s ease forwards;
+    }
+
+    .message-card.show { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .framed-photo {
+      width: 112px;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      margin: 0 auto 12px;
+      display: block;
+      box-shadow: 0 0 18px rgba(245, 210, 122, 0.35);
+    }
+
+    .card-msg {
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--cream);
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-from {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #ffe799, #c9972e);
+      color: #1c1204;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(245, 210, 122, 0.32);
+    }
+
+    /* Scene 5 (Step 3): Wishing Star */
+    .moon-orb {
+      font-size: 56px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 0 24px rgba(245, 210, 122, 0.5));
+    }
+
+    .wish-star {
+      font-size: 52px;
+      margin: 18px 0 16px;
+      display: inline-block;
+      filter: drop-shadow(0 0 20px rgba(255, 232, 130, 0.85));
+      transition: transform 0.9s ease, opacity 0.9s ease;
+    }
+
+    .wish-note {
+      min-height: 28px;
+      font-size: 18px;
+      color: #ffe8a6;
+      margin-top: 16px;
+      text-shadow: 0 0 14px rgba(245, 210, 122, 0.5);
+    }
+
+    .store-credit {
+      margin-top: 28px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 249, 238, 0.58);
+      text-align: center;
+    }
+
+    .store-credit a {
+      color: var(--gold);
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(245, 210, 122, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="top-controls">
+    <button class="ctrl-btn" id="replayBtn" type="button" style="visibility:hidden;">↻ Replay</button>
+    <div class="scene-dots" id="sceneDots">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+    <button class="ctrl-btn" id="audioToggle" type="button">🔊 Music On</button>
+  </div>
+
+  <!-- City Skyline (Visible in Scene 1) -->
+  <div class="skyline" id="skyline"></div>
+
+  <!-- SCENE 1: Set the Clock -->
+  <section class="scene active" id="scene1">
+    <div class="eyebrow">The Stroke of Midnight</div>
+    <div class="time-badge" id="clockReadout">11:55 PM</div>
+    <p class="prompt-text" id="clockPrompt">Almost time! Give the minute hand a nudge toward midnight.</p>
+
+    <div class="clock-tower" id="clockTower" aria-label="Interactive Clock Face">
+      <div class="clock-num" style="top:24px; left:50%;">12</div>
+      <div class="clock-num" style="top:50%; right:20px; transform:translate(50%,-50%);">3</div>
+      <div class="clock-num" style="bottom:14px; left:50%;">6</div>
+      <div class="clock-num" style="top:50%; left:24px;">9</div>
+      <div class="hand hand-hour"></div>
+      <div class="hand hand-minute" id="minuteHand" style="transform: rotate(330deg);"></div>
+      <div class="clock-center"></div>
+    </div>
+
+    <button class="hint-pill" id="nudgeBtn" type="button">Tap or Drag Clock Hand →</button>
+  </section>
+
+  <!-- SCENE 4: Happy New Year 2027 Reveal -->
+  <section class="scene" id="scene4">
+    <div class="eyebrow">12:00 AM · Celebration</div>
+    <h1 class="finale-banner" id="finaleBanner">Happy New Year 2027!</h1>
+
+    <div class="champagne-zone" id="champagneZone">
+      <p class="prompt-text" id="popPrompt">Pop the champagne cork to kick off the celebration!</p>
+      <button class="bottle-btn" id="bottleBtn" type="button" aria-label="Pop champagne bottle">🍾</button>
+      <span style="font-family:system-ui,sans-serif;font-size:12px;color:var(--gold);">Swipe up or tap the bottle</span>
+    </div>
+
+    <div class="message-card" id="messageCard">
+      <img class="framed-photo" id="framedPhoto" alt="Special memory" style="display:none;" />
+      <p class="card-msg" id="cardMsg"></p>
+      <div class="card-from" id="cardFrom"></div>
+      <button class="gold-btn" id="toWishBtn" type="button">Light a Wish for 2027 ✨</button>
+    </div>
+  </section>
+
+  <!-- SCENE 5: Light a Wish -->
+  <section class="scene" id="scene5">
+    <div class="moon-orb">🌙</div>
+    <div class="eyebrow">Fresh Beginnings</div>
+    <p class="prompt-text">Make a wish for 2027 and send it up!</p>
+    <div class="wish-star" id="wishStar">🌟</div>
+    <button class="gold-btn" id="launchWishBtn" type="button">Launch a Wish ✨</button>
+    <div class="wish-note" id="wishNote"></div>
+    <footer class="store-credit">
+      made at <a href="https://payhip.com/DeltaGamma/" target="_blank" rel="noopener">DeltaGamma</a>
+    </footer>
+  </section>
+
+  <script>
+    function decodePayload(encoded) {
+      const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    const defaultData = {
+      to: '',
+      from: 'With Warm Wishes',
+      msg: 'May 2027 bring you bold adventures, quiet joys, good health, and endless reasons to celebrate! 🥂✨',
+      photo: ''
+    };
+
+    let data = defaultData;
+    const rawC = new URLSearchParams(window.location.search).get('c');
+    if (rawC) {
+      try {
+        data = { ...defaultData, ...decodePayload(rawC) };
+      } catch (e) {
+        data = defaultData;
+      }
+    }
+
+    document.getElementById('finaleBanner').textContent = data.to
+      ? `Happy New Year 2027, ${data.to}!`
+      : 'Happy New Year 2027!';
+    document.getElementById('cardMsg').textContent = data.msg || defaultData.msg;
+    document.getElementById('cardFrom').textContent = data.from ? `— ${data.from}` : '';
+
+    if (data.photo && /^https?:\/\//i.test(data.photo)) {
+      const img = document.getElementById('framedPhoto');
+      img.src = data.photo;
+      img.style.display = 'block';
+    }
+
+    // Audio Engine: Chimes, Pop + Fizz, and Gentle Upbeat Low-Volume Background Music
+    let soundOn = true;
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    function getCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    const bgmNotes = [
+      261.63, 329.63, 392.00, 523.25,
+      293.66, 392.00, 493.88, 587.33,
+      220.00, 261.63, 329.63, 440.00,
+      174.61, 261.63, 349.23, 523.25
+    ];
+
+    function startBgm() {
+      if (bgmTimer || !soundOn) return;
+      const ctx = getCtx();
+      if (ctx.state === 'suspended') ctx.resume();
+      bgmTimer = setInterval(() => {
+        if (!soundOn) return;
+        const freq = bgmNotes[bgmStep % bgmNotes.length];
+        playTone(freq, 'sine', 0.42, 0.032, 0);
+        if (bgmStep % 2 === 0) {
+          playTone(freq * 2, 'triangle', 0.18, 0.012, 0.08);
+        }
+        bgmStep++;
+      }, 360);
+    }
+
+    function stopBgm() {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+
+    const audioToggle = document.getElementById('audioToggle');
+
+    // Unlock audio on the first tap anywhere EXCEPT the toggle button itself
+    function unlockAudio(e) {
+      if (e.target === audioToggle || audioToggle.contains(e.target)) return;
+      if (soundOn) startBgm();
+      document.removeEventListener('click', unlockAudio);
+      document.removeEventListener('touchend', unlockAudio);
+    }
+    document.addEventListener('click', unlockAudio);
+    document.addEventListener('touchend', unlockAudio, { passive: true });
+
+    audioToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundOn = !soundOn;
+      audioToggle.textContent = soundOn ? '🔊 Music On' : '🔇 Muted';
+      if (soundOn) {
+        getCtx().resume();
+        startBgm();
+      } else {
+        stopBgm();
+      }
+    });
+
+    function playTone(freq, type = 'triangle', dur = 0.25, vol = 0.12, delay = 0) {
+      if (!soundOn) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + delay;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.05);
+      } catch (e) {}
+    }
+
+    function playBell() {
+      playTone(220, 'sine', 1.8, 0.16, 0);
+      playTone(440, 'triangle', 1.4, 0.1, 0.02);
+      playTone(659.25, 'sine', 1.2, 0.07, 0.04);
+    }
+
+    // Crisp cork pop + brief champagne fizz
+    function playPop() {
+      if (!soundOn) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(760, ctx.currentTime + 0.07);
+        gain.gain.setValueAtTime(0.28, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+
+        const bufSize = ctx.sampleRate * 0.45;
+        const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const output = buffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) output[i] = Math.random() * 2 - 1;
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const nFilter = ctx.createBiquadFilter();
+        nFilter.type = 'highpass';
+        nFilter.frequency.value = 3200;
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.09, ctx.currentTime + 0.05);
+        nGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.48);
+        noise.connect(nFilter);
+        nFilter.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(ctx.currentTime + 0.05);
+      } catch (e) {}
+    }
+
+    // Canvas Particle Engine (Golden Dust, Fireworks, Golden Confetti, Shooting Star)
+    const canvas = document.getElementById('fxCanvas');
+    const cctx = canvas.getContext('2d');
+    let W = window.innerWidth, H = window.innerHeight;
+    function resizeCanvas() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const dust = Array.from({ length: 42 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 0.9 + Math.random() * 1.9,
+      vy: -0.25 - Math.random() * 0.4,
+      a: 0.2 + Math.random() * 0.65
+    }));
+    let particles = [];
+    let confetti = [];
+    let shootingStar = null;
+
+    function spawnBurst(x, y, colors, count = 28, speed = 4.5) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.25;
+        const spd = 1 + Math.random() * speed;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 2 + Math.random() * 2.5,
+          life: 1,
+          decay: 0.014 + Math.random() * 0.014,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function launchGoldenConfetti(count = 95) {
+      const goldShades = ['#f5d27a', '#ffeaa0', '#ffd166', '#e0a938', '#fff5cc', '#c9972e'];
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: W * 0.5 + (Math.random() - 0.5) * 140,
+          y: H * 0.55 + (Math.random() - 0.5) * 40,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -6 - Math.random() * 9,
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1,
+          decay: 0.004 + Math.random() * 0.004,
+          color: goldShades[Math.floor(Math.random() * goldShades.length)]
+        });
+      }
+    }
+
+    let fireworkTimer = null;
+    function startFireworks() {
+      if (fireworkTimer) return;
+      spawnBurst(W * 0.3, H * 0.25, ['#f5d27a', '#ff7b6b', '#e6ecf5', '#ffeaa0'], 34, 5);
+      spawnBurst(W * 0.72, H * 0.22, ['#f5d27a', '#ff7b6b', '#e6ecf5', '#ffeaa0'], 34, 5);
+      fireworkTimer = setInterval(() => {
+        spawnBurst(
+          W * (0.16 + Math.random() * 0.68),
+          H * (0.14 + Math.random() * 0.34),
+          ['#f5d27a', '#ff7b6b', '#e6ecf5', '#ffeaa0'],
+          32,
+          4.8
+        );
+      }, 650);
+    }
+    function stopFireworks() {
+      clearInterval(fireworkTimer);
+      fireworkTimer = null;
+    }
+
+    function renderLoop() {
+      cctx.clearRect(0, 0, W, H);
+      dust.forEach(d => {
+        d.y += d.vy;
+        if (d.y < -4) { d.y = H + 4; d.x = Math.random() * W; }
+        cctx.fillStyle = `rgba(245,210,122,${d.a})`;
+        cctx.beginPath();
+        cctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        cctx.fill();
+      });
+
+      particles = particles.filter(p => p.life > 0.02);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045;
+        p.life -= p.decay;
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.fillStyle = p.color;
+        cctx.beginPath();
+        cctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        cctx.fill();
+      });
+
+      confetti = confetti.filter(c => c.life > 0.02 && c.y < H + 30);
+      confetti.forEach(c => {
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.16;
+        c.vx *= 0.99;
+        c.rot += c.vrot;
+        c.life -= c.decay;
+        cctx.save();
+        cctx.globalAlpha = Math.max(0, c.life);
+        cctx.translate(c.x, c.y);
+        cctx.rotate(c.rot);
+        cctx.fillStyle = c.color;
+        cctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        cctx.restore();
+      });
+      cctx.globalAlpha = 1;
+
+      if (shootingStar) {
+        shootingStar.x += shootingStar.vx;
+        shootingStar.y += shootingStar.vy;
+        shootingStar.life -= 0.015;
+        const grad = cctx.createLinearGradient(
+          shootingStar.x, shootingStar.y,
+          shootingStar.x - shootingStar.vx * 10, shootingStar.y - shootingStar.vy * 10
+        );
+        grad.addColorStop(0, 'rgba(255,245,190,1)');
+        grad.addColorStop(1, 'rgba(255,245,190,0)');
+        cctx.strokeStyle = grad;
+        cctx.lineWidth = 4;
+        cctx.beginPath();
+        cctx.moveTo(shootingStar.x, shootingStar.y);
+        cctx.lineTo(shootingStar.x - shootingStar.vx * 10, shootingStar.y - shootingStar.vy * 10);
+        cctx.stroke();
+        if (shootingStar.life <= 0) shootingStar = null;
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+    renderLoop();
+
+    // Build Clock Ticks & City Skyline
+    const clockTower = document.getElementById('clockTower');
+    for (let i = 0; i < 12; i++) {
+      const tick = document.createElement('div');
+      tick.className = 'clock-tick' + (i % 3 === 0 ? ' major' : '');
+      tick.style.transform = `translateX(-50%) rotate(${i * 30}deg)`;
+      clockTower.appendChild(tick);
+    }
+
+    const skyline = document.getElementById('skyline');
+    const bldgHeights = [46, 68, 54, 72, 44, 62, 50];
+    const cityWindows = [];
+    bldgHeights.forEach(h => {
+      const b = document.createElement('div');
+      b.className = 'bldg';
+      b.style.width = `${34 + Math.random() * 14}px`;
+      b.style.height = `${h}px`;
+      for (let w = 0; w < 6; w++) {
+        const win = document.createElement('div');
+        win.className = 'bldg-win';
+        b.appendChild(win);
+        cityWindows.push(win);
+      }
+      skyline.appendChild(b);
+    });
+
+    // Scene Navigation (3 scenes: scene1, scene4, scene5)
+    const scenes = [
+      document.getElementById('scene1'),
+      document.getElementById('scene4'),
+      document.getElementById('scene5')
+    ];
+    const dots = Array.from(document.querySelectorAll('.dot'));
+    const replayBtn = document.getElementById('replayBtn');
+
+    function goScene(index) {
+      scenes.forEach((s, idx) => s.classList.toggle('active', idx === index));
+      dots.forEach((d, idx) => d.classList.toggle('active', idx === index));
+      skyline.style.display = index === 0 ? 'flex' : 'none';
+      replayBtn.style.visibility = index === 2 ? 'visible' : 'hidden';
+      if (index === 1) {
+        playBell();
+        startFireworks();
+      } else {
+        stopFireworks();
+      }
+    }
+
+    // Scene 1 Logic: 11:55 -> 11:59 -> Fireworks -> Scene 4
+    let minute = 55;
+    const minuteHand = document.getElementById('minuteHand');
+    const clockReadout = document.getElementById('clockReadout');
+    const clockPrompt = document.getElementById('clockPrompt');
+
+    function advanceMinute() {
+      if (minute >= 59) return;
+      minute++;
+      minuteHand.style.transform = `rotate(${minute * 6}deg)`;
+      clockReadout.textContent = `11:${minute} PM`;
+      playTone(620 + (minute - 55) * 90, 'sine', 0.12, 0.14);
+      const rect = clockTower.getBoundingClientRect();
+      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, ['#f5d27a', '#fff6d1'], 14, 3.2);
+
+      cityWindows.forEach((w, idx) => {
+        if ((idx + minute) % 3 === 0) w.classList.add('lit');
+      });
+
+      if (minute === 59) {
+        cityWindows.forEach(w => w.classList.add('lit'));
+        clockReadout.textContent = '12:00 AM';
+        clockPrompt.textContent = 'Happy New Year 2027! 🎆';
+        playBell();
+        startFireworks();
+        setTimeout(() => goScene(1), 1900);
+      }
+    }
+
+    clockTower.addEventListener('click', advanceMinute);
+    document.getElementById('nudgeBtn').addEventListener('click', advanceMinute);
+
+    let dragStart = null;
+    clockTower.addEventListener('touchstart', (e) => { dragStart = e.touches[0].clientX; }, { passive: true });
+    clockTower.addEventListener('touchend', (e) => {
+      if (dragStart !== null && Math.abs(e.changedTouches[0].clientX - dragStart) > 18) {
+        advanceMinute();
+      }
+      dragStart = null;
+    });
+
+    // Scene 4 Logic: Pop Champagne Bottle -> Pop Sound + Golden Confetti + Reveal Note
+    const bottleBtn = document.getElementById('bottleBtn');
+    const champagneZone = document.getElementById('champagneZone');
+    const messageCard = document.getElementById('messageCard');
+    let popped = false;
+
+    function popBottle() {
+      if (popped) return;
+      popped = true;
+      bottleBtn.classList.add('popped');
+      playPop();
+      launchGoldenConfetti(105);
+      const r = bottleBtn.getBoundingClientRect();
+      spawnBurst(r.left + r.width / 2, r.top + 10, ['#f5d27a', '#ffeaa0', '#ffd166', '#fff5cc'], 40, 5.8);
+      setTimeout(() => {
+        champagneZone.style.display = 'none';
+        messageCard.classList.add('show');
+      }, 450);
+    }
+
+    bottleBtn.addEventListener('click', popBottle);
+    let swipeY = null;
+    champagneZone.addEventListener('touchstart', (e) => { swipeY = e.touches[0].clientY; }, { passive: true });
+    champagneZone.addEventListener('touchend', (e) => {
+      if (swipeY !== null && swipeY - e.changedTouches[0].clientY > 30) popBottle();
+      swipeY = null;
+    });
+
+    document.getElementById('toWishBtn').addEventListener('click', () => goScene(2));
+
+    // Scene 5 Logic: Launch a Wish + Replay
+    const wishStar = document.getElementById('wishStar');
+    const wishNote = document.getElementById('wishNote');
+    document.getElementById('launchWishBtn').addEventListener('click', () => {
+      wishStar.style.transform = 'translate(160px, -260px) scale(0.3)';
+      wishStar.style.opacity = '0';
+      shootingStar = { x: W * 0.12, y: H * 0.65, vx: 12, vy: -7, life: 1 };
+      playTone(880, 'sine', 0.6, 0.12);
+      playTone(1174.66, 'sine', 0.8, 0.09, 0.12);
+      wishNote.textContent = 'Here’s to your brightest year yet! 🥂✨';
+    });
+
+    replayBtn.addEventListener('click', () => {
+      minute = 55;
+      minuteHand.style.transform = 'rotate(330deg)';
+      clockReadout.textContent = '11:55 PM';
+      clockPrompt.textContent = 'Almost time! Give the minute hand a nudge toward midnight.';
+      cityWindows.forEach(w => w.classList.remove('lit'));
+      popped = false;
+      bottleBtn.classList.remove('popped');
+      champagneZone.style.display = 'flex';
+      messageCard.classList.remove('show');
+      confetti = [];
+      wishStar.style.transform = '';
+      wishStar.style.opacity = '1';
+      wishNote.textContent = '';
+      goScene(0);
+    });
+  </script>
+</body>
+</html>
