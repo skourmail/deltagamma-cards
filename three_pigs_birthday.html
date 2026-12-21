@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Build a Celebration That Lasts — Happy Birthday!</title>
+
+  <!-- Open Graph tags for WhatsApp preview (replace og:image with an absolute https:// URL) -->
+  <meta property="og:title" content="Build a Celebration That Lasts! 🐷🧱🎉" />
+  <meta property="og:description" content="Huff, puff, stack the bricks, and blow out the birthday candle!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://skourmail.github.io/deltagamma-cards/three-pigs-preview.png" />
+
+  <style>
+    :root {
+      --ink: #3c2a21;
+      --cream: #fffaf0;
+      --paper: #fdf6e7;
+      --sky-top: #7ec8e3;
+      --sky-bot: #d8f3f8;
+      --hill-1: #9ed26a;
+      --hill-2: #76b852;
+      --warm-gold: #f6c453;
+      --coral: #e56b6f;
+      --sage: #6a994e;
+      --brick: #c8553d;
+      --brick-dark: #9e3824;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Georgia", "Palatino Linotype", serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 58%, var(--hill-1) 58%, var(--hill-2) 100%);
+      color: var(--ink);
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+      position: relative;
+      transition: background 0.8s ease;
+    }
+
+    body.cozy-bg {
+      background: linear-gradient(180deg, #fce8c5 0%, #f5c98a 52%, #b86f43 52%, #7c3f23 100%);
+    }
+
+    /* Soft painted storybook hills */
+    .hills-bg {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: 44vh;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.6s ease;
+    }
+    body.cozy-bg .hills-bg { opacity: 0.14; }
+
+    .hill {
+      position: absolute;
+      border-radius: 50%;
+    }
+    .hill-left {
+      width: 110vw; height: 50vh;
+      left: -30vw; bottom: -22vh;
+      background: radial-gradient(circle at 40% 25%, #b5df7a, #74b14d);
+      border-top: 3px solid rgba(60, 42, 33, 0.16);
+    }
+    .hill-right {
+      width: 120vw; height: 48vh;
+      right: -35vw; bottom: -26vh;
+      background: radial-gradient(circle at 60% 25%, #9bd164, #5e9c3e);
+      border-top: 3px solid rgba(60, 42, 33, 0.16);
+    }
+
+    /* Soft storybook clouds */
+    .cloud-svg {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.9;
+      animation: drift linear infinite;
+    }
+    @keyframes drift {
+      from { transform: translateX(-160px); }
+      to { transform: translateX(calc(100vw + 180px)); }
+    }
+
+    canvas#fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 42;
+    }
+
+    /* Floating balloons layer IN FRONT of the screen */
+    #balloonLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      overflow: hidden;
+    }
+    .balloon {
+      position: absolute;
+      bottom: -110px;
+      width: 44px;
+      height: 54px;
+      border-radius: 50% 50% 46% 46%;
+      border: 2px solid rgba(60, 42, 33, 0.35);
+      box-shadow: inset -6px -8px 12px rgba(0,0,0,0.12), inset 6px 8px 10px rgba(255,255,255,0.45);
+      animation: floatUpBalloon linear forwards;
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 52px;
+      width: 1.5px;
+      height: 46px;
+      background: rgba(60, 42, 33, 0.45);
+      transform: translateX(-50%);
+    }
+    @keyframes floatUpBalloon {
+      0% { transform: translateY(0) translateX(0) rotate(-6deg); opacity: 0.95; }
+      50% { transform: translateY(-55vh) translateX(18px) rotate(6deg); opacity: 0.95; }
+      100% { transform: translateY(-120vh) translateX(-14px) rotate(-5deg); opacity: 0.1; }
+    }
+
+    /* Top bar */
+    .top-bar {
+      position: fixed;
+      top: 12px; left: 12px; right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .pill-ctrl {
+      pointer-events: auto;
+      background: rgba(255, 250, 240, 0.92);
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(60, 42, 33, 0.18);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: rgba(255, 250, 240, 0.8);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 2px solid rgba(60, 42, 33, 0.35);
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(60, 42, 33, 0.2);
+      transition: all 0.3s ease;
+    }
+    .dot.active {
+      width: 18px;
+      border-radius: 999px;
+      background: var(--brick);
+    }
+
+    /* Scenes */
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 58px 18px 22px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      z-index: 10;
+    }
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .chapter-tag {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6b4423;
+      background: rgba(255, 250, 240, 0.85);
+      border: 1.5px solid rgba(60, 42, 33, 0.3);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 8px;
+    }
+
+    .story-caption {
+      background: var(--paper);
+      border: 2px solid rgba(60, 42, 33, 0.55);
+      border-radius: 18px;
+      padding: 10px 16px;
+      font-size: 15px;
+      line-height: 1.38;
+      max-width: 340px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(60, 42, 33, 0.14);
+    }
+
+    /* Illustrated Stage */
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 370px;
+      height: 225px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .char-wolf {
+      position: absolute;
+      left: 6px;
+      bottom: 8px;
+      width: 96px;
+      height: 120px;
+      z-index: 6;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      transform-origin: center bottom;
+    }
+    .char-wolf.peek-motion {
+      animation: wolfPeek 2.4s ease-in-out infinite;
+    }
+    @keyframes wolfPeek {
+      0%, 100% { transform: translateX(0) rotate(-2deg); }
+      50% { transform: translateX(10px) translateY(-4px) rotate(3deg); }
+    }
+    .char-wolf.big-puff {
+      animation: none;
+      transform: scale(1.18) translateX(8px);
+    }
+    .char-wolf.tumbled {
+      animation: none;
+      transform: translateX(-85px) translateY(25px) rotate(-130deg) scale(0.5);
+      opacity: 0;
+    }
+
+    .bush-svg {
+      position: absolute;
+      left: -6px;
+      bottom: 0;
+      width: 82px;
+      height: 54px;
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .char-pig {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      width: 86px;
+      height: 108px;
+      z-index: 6;
+      animation: gentleBob 2.6s ease-in-out infinite;
+    }
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .pig-party-bounce {
+      animation: partyCheer 1.8s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .pig-party-bounce.delay-1 { animation-delay: 0.25s; }
+    .pig-party-bounce.delay-2 { animation-delay: 0.5s; }
+    @keyframes partyCheer {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-6px) rotate(-3deg); }
+      70% { transform: translateY(-3px) rotate(3deg); }
+    }
+
+    .house-svg-wrap {
+      position: relative;
+      width: 176px;
+      height: 168px;
+      z-index: 4;
+      transition: transform 0.65s ease, opacity 0.55s ease;
+      transform-origin: center bottom;
+    }
+    .house-svg-wrap.blown {
+      transform: translateX(210px) rotate(28deg) scale(0.68);
+      opacity: 0;
+    }
+    .house-svg-wrap.wobble1 { animation: wob1 0.38s ease; }
+    .house-svg-wrap.wobble2 { animation: wob2 0.42s ease; }
+    .house-svg-wrap.collapsed {
+      transform: translateY(48px) scaleY(0.26) rotate(7deg);
+      opacity: 0.25;
+    }
+    @keyframes wob1 { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+    @keyframes wob2 { 20% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } 80% { transform: rotate(-6deg); } }
+
+    .front-door-svg {
+      transform-origin: 72px 136px;
+      transition: transform 0.6s ease;
+    }
+    .front-door-svg.open {
+      transform: scaleX(0.22);
+    }
+
+    .sign-reveal {
+      position: absolute;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.84);
+      background: #fdf0d5;
+      border: 2.5px solid #7f4f24;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #5a3414;
+      max-width: 245px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.45s cubic-bezier(0.22, 1.35, 0.36, 1);
+      z-index: 9;
+      box-shadow: 0 6px 16px rgba(60, 42, 33, 0.2);
+    }
+    .sign-reveal.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .wolf-ran-banner {
+      min-height: 28px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #9e3824;
+      margin-bottom: 8px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .wolf-ran-banner.show { opacity: 1; }
+
+    /* Storybook Action Buttons */
+    .story-btn {
+      background: linear-gradient(180deg, #e76f51, #c8553d);
+      color: #fffaf0;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(60, 42, 33, 0.22);
+      transition: transform 0.12s ease;
+    }
+    .story-btn:active { transform: scale(0.96); }
+    .story-btn.gold {
+      background: linear-gradient(180deg, #f8d477, #e9a838);
+      color: var(--ink);
+    }
+    .story-btn.sage {
+      background: linear-gradient(180deg, #8ab17d, #5c8a4f);
+      color: #fffaf0;
+    }
+
+    /* Scene 3: Build Brick House */
+    .brick-blueprint {
+      width: 176px;
+      height: 128px;
+      border: 2.5px dashed rgba(60, 42, 33, 0.5);
+      background: rgba(255, 250, 240, 0.55);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column-reverse;
+      padding: 6px;
+      gap: 4px;
+      justify-content: flex-start;
+      z-index: 4;
+    }
+    .placed-brick {
+      width: 100%;
+      height: 24px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #d66853, #a83f2c);
+      border: 2px solid #6b2418;
+      color: #fff1cc;
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
+      animation: snapIn 0.3s ease;
+    }
+    @keyframes snapIn {
+      from { transform: translateY(-22px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .brick-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      max-width: 340px;
+      margin-top: 6px;
+    }
+    .brick-btn {
+      background: linear-gradient(180deg, #d66853, #ad422f);
+      color: #fff3d1;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-family: system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(60, 42, 33, 0.18);
+    }
+    .brick-btn.used { opacity: 0.25; pointer-events: none; }
+    .headline-flash {
+      min-height: 24px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #9e3824;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+    }
+
+    /* Scene 4: Party Card Reveal */
+    .party-card {
+      width: 100%;
+      max-width: 350px;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 12px 28px rgba(60, 42, 33, 0.22);
+      display: none;
+      animation: fadeUp 0.45s ease;
+      z-index: 12;
+    }
+    .party-card.show { display: block; }
+    @keyframes fadeUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .party-photo {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--brick);
+      margin: 6px auto 10px;
+      display: block;
+    }
+    .party-title { font-size: 23px; color: var(--brick-dark); margin-bottom: 6px; }
+    .party-msg { font-size: 15px; line-height: 1.5; white-space: pre-wrap; margin-bottom: 10px; }
+    .party-from {
+      font-family: system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sage);
+      margin-bottom: 12px;
+    }
+
+    /* Scene 5: Birthday Cake & Pigs in Party Hats */
+    .cake-party-room {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 250, 240, 0.94);
+      border: 3px solid #6d3420;
+      border-radius: 24px;
+      padding: 16px 12px 14px;
+      box-shadow: 0 12px 28px rgba(60, 30, 14, 0.25);
+      margin-bottom: 12px;
+    }
+    .cake-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .candle-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .flame {
+      width: 16px;
+      height: 26px;
+      background: radial-gradient(ellipse at 50% 70%, #fff7b2 0%, #ffb703 55%, #fb5607 100%);
+      border-radius: 50% 50% 40% 40%;
+      margin-bottom: -2px;
+      box-shadow: 0 0 16px #ffb703, 0 0 28px rgba(255, 183, 3, 0.7);
+      animation: flicker 0.18s infinite alternate ease-in-out;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .flame.out {
+      opacity: 0;
+      transform: scale(0.1) translateY(-10px);
+    }
+    @keyframes flicker {
+      from { transform: scale(1, 1) rotate(-3deg); }
+      to { transform: scale(0.94, 1.08) rotate(3deg); }
+    }
+    .smoke-puff {
+      position: absolute;
+      top: -18px;
+      font-size: 20px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .smoke-puff.show {
+      animation: riseSmoke 1.4s ease-out forwards;
+    }
+    @keyframes riseSmoke {
+      0% { opacity: 0.9; transform: translateY(0) scale(0.6); }
+      100% { opacity: 0; transform: translateY(-54px) scale(1.6); }
+    }
+    .wish-sub {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #6b4423;
+      margin-bottom: 4px;
+    }
+    .wish-done-msg {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--brick-dark);
+      min-height: 24px;
+      margin-top: 8px;
+    }
+
+    .store-credit {
+      margin-top: 12px;
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      color: rgba(255, 250, 240, 0.88);
+    }
+    .store-credit a {
+      color: #f8d477;
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px dotted #f8d477;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+  <div id="balloonLayer"></div>
+
+  <!-- Soft Storybook Clouds -->
+  <svg class="cloud-svg" style="top:52px; width:110px; animation-duration:30s;" viewBox="0 0 110 48">
+    <path d="M20 40h66a16 16 0 0 0 2-32 22 22 0 0 0-42-4 18 18 0 0 0-28 14 13 13 0 0 0 2 22z" fill="#fffdf8"/>
+  </svg>
+  <svg class="cloud-svg" style="top:108px; width:130px; animation-duration:40s; animation-delay:-14s;" viewBox="0 0 110 48">
+    <path d="M20 40h66a16 16 0 0 0 2-32 22 22 0 0 0-42-4 18 18 0 0 0-28 14 13 13 0 0 0 2 22z" fill="#fffdf8"/>
+  </svg>
+
+  <!-- Rolling Storybook Hills -->
+  <div class="hills-bg">
+    <div class="hill hill-left"></div>
+    <div class="hill hill-right"></div>
+  </div>
+
+  <!-- Reusable SVG Definitions -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <radialGradient id="pigSkin" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#ffd6e0"/>
+        <stop offset="100%" stop-color="#f4a8b8"/>
+      </radialGradient>
+      <radialGradient id="wolfFur" cx="40%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#8d99ae"/>
+        <stop offset="100%" stop-color="#4a5568"/>
+      </radialGradient>
+      <linearGradient id="strawGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f9dc79"/>
+        <stop offset="100%" stop-color="#d89e2e"/>
+      </linearGradient>
+      <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#b68052"/>
+        <stop offset="100%" stop-color="#7f4f24"/>
+      </linearGradient>
+      <linearGradient id="brickGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#d66853"/>
+        <stop offset="100%" stop-color="#a83f2c"/>
+      </linearGradient>
+
+      <!-- Cute Storybook Pig (Body slightly larger than Head) -->
+      <g id="svgPig">
+        <!-- Larger rounder overalls body -->
+        <ellipse cx="43" cy="84" rx="28" ry="26" fill="#5b8fb9" stroke="#3c2a21" stroke-width="2.5"/>
+        <path d="M24 68 v20 M62 68 v20" stroke="#3c2a21" stroke-width="2.2"/>
+        <circle cx="33" cy="76" r="2.4" fill="#f6c453"/>
+        <circle cx="53" cy="76" r="2.4" fill="#f6c453"/>
+        <!-- Ears -->
+        <path d="M24 34 Q20 12 36 24 Z" fill="url(#pigSkin)" stroke="#3c2a21" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M62 34 Q66 12 50 24 Z" fill="url(#pigSkin)" stroke="#3c2a21" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Slightly smaller Head -->
+        <circle cx="43" cy="45" r="22" fill="url(#pigSkin)" stroke="#3c2a21" stroke-width="2.5"/>
+        <!-- Rosy cheeks -->
+        <ellipse cx="29" cy="51" rx="4.8" ry="3" fill="#f2849e" opacity="0.65"/>
+        <ellipse cx="57" cy="51" rx="4.8" ry="3" fill="#f2849e" opacity="0.65"/>
+        <!-- Eyes -->
+        <circle cx="35" cy="41" r="2.9" fill="#3c2a21"/>
+        <circle cx="51" cy="41" r="2.9" fill="#3c2a21"/>
+        <circle cx="36" cy="40" r="1" fill="#fff"/>
+        <circle cx="52" cy="40" r="1" fill="#fff"/>
+        <!-- Snout -->
+        <ellipse cx="43" cy="52" rx="9.5" ry="6.5" fill="#f7b2c4" stroke="#3c2a21" stroke-width="2"/>
+        <circle cx="39.5" cy="52" r="1.7" fill="#6b3b49"/>
+        <circle cx="46.5" cy="52" r="1.7" fill="#6b3b49"/>
+        <!-- Smile -->
+        <path d="M37 61 Q43 66 49 61" fill="none" stroke="#3c2a21" stroke-width="2" stroke-linecap="round"/>
+      </g>
+
+      <!-- Pig wearing a Birthday Party Hat -->
+      <g id="svgPigParty">
+        <use href="#svgPig"/>
+        <path d="M30 25 L43 1 L56 25 Z" fill="#e56b6f" stroke="#3c2a21" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M36 15 L50 15" stroke="#f6c453" stroke-width="3"/>
+        <circle cx="43" cy="2.5" r="3.8" fill="#f6c453" stroke="#3c2a21" stroke-width="1.6"/>
+      </g>
+
+      <!-- Cheeky Storybook Wolf -->
+      <g id="svgWolf">
+        <path d="M26 112 Q48 76 70 112 Z" fill="#6c757d" stroke="#3c2a21" stroke-width="2.5"/>
+        <path d="M26 42 L18 14 L42 32 Z" fill="url(#wolfFur)" stroke="#3c2a21" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M62 42 L74 16 L50 32 Z" fill="url(#wolfFur)" stroke="#3c2a21" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="46" cy="54" rx="25" ry="22" fill="url(#wolfFur)" stroke="#3c2a21" stroke-width="2.5"/>
+        <ellipse cx="64" cy="60" rx="14" ry="9" fill="#cbd5e1" stroke="#3c2a21" stroke-width="2.3"/>
+        <circle cx="75" cy="56" r="4.5" fill="#2b2d42"/>
+        <path d="M32 42 L42 46" stroke="#2b2d42" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M52 46 L62 42" stroke="#2b2d42" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="38" cy="49" r="3" fill="#fff"/>
+        <circle cx="39" cy="49" r="1.6" fill="#2b2d42"/>
+        <circle cx="54" cy="49" r="3" fill="#fff"/>
+        <circle cx="55" cy="49" r="1.6" fill="#2b2d42"/>
+        <path d="M54 66 Q63 71 70 65" fill="none" stroke="#3c2a21" stroke-width="2" stroke-linecap="round"/>
+      </g>
+
+      <!-- Soft Bush -->
+      <g id="svgBush">
+        <path d="M8 46 Q4 24 24 24 Q34 8 54 22 Q74 22 72 46 Z" fill="#4f772d" stroke="#3c2a21" stroke-width="2.3" stroke-linejoin="round"/>
+        <circle cx="24" cy="34" r="2.5" fill="#e56b6f"/>
+        <circle cx="50" cy="30" r="2.5" fill="#e56b6f"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="top-bar">
+    <button class="pill-ctrl" id="replayBtn" type="button" style="visibility:hidden;">↻ Replay</button>
+    <div class="dots" id="dots">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+    <button class="pill-ctrl" id="audioToggle" type="button">🔊 Music On</button>
+  </div>
+
+  <!-- SCENE 1: The House of Straw -->
+  <section class="scene active" id="scene1">
+    <span class="chapter-tag">Chapter 1 · House of Straw</span>
+    <div class="story-caption">The Big Bad Wolf is coming! Give it a test huff.</div>
+
+    <div class="stage" id="strawStage">
+      <svg class="char-wolf peek-motion" viewBox="0 0 92 118"><use href="#svgWolf"/></svg>
+      <svg class="bush-svg" viewBox="0 0 80 50"><use href="#svgBush"/></svg>
+
+      <div class="house-svg-wrap" id="strawHouse">
+        <svg viewBox="0 0 180 165" width="176" height="165">
+          <path d="M18 76 L90 16 L162 76 Z" fill="url(#strawGrad)" stroke="#3c2a21" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M36 62 L90 22 M58 70 L90 36 M122 70 L90 36 M144 62 L90 22" stroke="#b57c18" stroke-width="2" stroke-linecap="round"/>
+          <rect x="34" y="76" width="112" height="76" rx="6" fill="#f7d56e" stroke="#3c2a21" stroke-width="3"/>
+          <path d="M52 76 v76 M70 76 v76 M110 76 v76 M128 76 v76" stroke="#cf9a2c" stroke-width="2"/>
+          <path d="M74 152 v-38 a16 16 0 0 1 32 0 v38 Z" fill="#9c6644" stroke="#3c2a21" stroke-width="2.5"/>
+          <circle cx="98" cy="128" r="2.6" fill="#f6c453"/>
+        </svg>
+      </div>
+
+      <svg class="char-pig" viewBox="0 0 86 114"><use href="#svgPig"/></svg>
+      <div class="sign-reveal" id="strawSign">Okay, maybe not strong enough for this wish!</div>
+    </div>
+
+    <button class="story-btn gold" id="huffStrawBtn" type="button">💨 Swipe or Tap to Huff</button>
+  </section>
+
+  <!-- SCENE 2: The House of Sticks -->
+  <section class="scene" id="scene2">
+    <span class="chapter-tag">Chapter 2 · House of Sticks</span>
+    <div class="story-caption">Tap 3 times to huff, puff, and test the sticks!</div>
+
+    <div class="stage">
+      <svg class="char-wolf peek-motion" viewBox="0 0 92 118"><use href="#svgWolf"/></svg>
+      <svg class="bush-svg" viewBox="0 0 80 50"><use href="#svgBush"/></svg>
+
+      <div class="house-svg-wrap" id="stickHouse">
+        <svg viewBox="0 0 180 165" width="176" height="165">
+          <path d="M16 76 L90 18 L164 76 Z" fill="#7f4f24" stroke="#3c2a21" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="32" y="76" width="116" height="76" rx="6" fill="url(#woodGrad)" stroke="#3c2a21" stroke-width="3"/>
+          <path d="M32 95 h116 M32 114 h116 M32 133 h116" stroke="#582f0e" stroke-width="2.2"/>
+          <rect x="112" y="96" width="22" height="22" rx="4" fill="#d8f3f8" stroke="#3c2a21" stroke-width="2.2"/>
+          <path d="M58 152 v-40 a15 15 0 0 1 30 0 v40 Z" fill="#582f0e" stroke="#3c2a21" stroke-width="2.5"/>
+          <circle cx="80" cy="128" r="2.6" fill="#f6c453"/>
+        </svg>
+      </div>
+
+      <svg class="char-pig" viewBox="0 0 86 114"><use href="#svgPig"/></svg>
+      <div class="sign-reveal" id="stickSign">You deserve something rock solid…</div>
+    </div>
+
+    <button class="story-btn" id="huffStickBtn" type="button">💨 Huff &amp; Puff (<span id="stickCount">0</span>/3)</button>
+  </section>
+
+  <!-- SCENE 3: Build the House of Bricks -->
+  <section class="scene" id="scene3">
+    <span class="chapter-tag">Chapter 3 · House of Bricks</span>
+    <div class="story-caption">Stack the bricks to build a fortress of good vibes!</div>
+
+    <div class="stage" style="height:178px;">
+      <svg class="char-pig" style="right:14px;" viewBox="0 0 86 114"><use href="#svgPig"/></svg>
+      <div class="brick-blueprint" id="brickOutline"></div>
+    </div>
+
+    <div class="headline-flash" id="headlineFlash">Tap a brick below!</div>
+    <div class="brick-tray" id="brickTray"></div>
+  </section>
+
+  <!-- SCENE 4: The Grand Wolf Test & Party Reveal -->
+  <section class="scene" id="scene4">
+    <span class="chapter-tag">Chapter 4 · The Grand Test</span>
+    <div class="story-caption" id="wolfPrompt">Tap &amp; hold to let the wolf try his biggest huff!</div>
+    <div class="wolf-ran-banner" id="wolfRanBanner">And the big bad wolf ran away!</div>
+
+    <div class="stage" id="brickStage" style="height:190px;">
+      <svg class="char-wolf peek-motion" id="finalWolf" viewBox="0 0 92 118"><use href="#svgWolf"/></svg>
+      <svg class="bush-svg" viewBox="0 0 80 50"><use href="#svgBush"/></svg>
+
+      <div class="house-svg-wrap" id="brickHouse">
+        <svg viewBox="0 0 180 170" width="176" height="168">
+          <rect x="122" y="12" width="22" height="44" rx="2" fill="#9e3824" stroke="#3c2a21" stroke-width="2.5"/>
+          <path d="M12 78 L90 18 L168 78 Z" fill="#6b4423" stroke="#3c2a21" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="28" y="78" width="124" height="80" rx="6" fill="url(#brickGrad)" stroke="#3c2a21" stroke-width="3"/>
+          <path d="M28 98 h124 M28 118 h124 M28 138 h124" stroke="#6b2418" stroke-width="2"/>
+          <rect x="40" y="96" width="24" height="24" rx="4" fill="#ffe066" stroke="#fffaf0" stroke-width="2.5"/>
+          <rect x="116" y="96" width="24" height="24" rx="4" fill="#ffe066" stroke="#fffaf0" stroke-width="2.5"/>
+          <rect class="front-door-svg" id="frontDoor" x="72" y="106" width="36" height="52" rx="14" fill="#582f0e" stroke="#3c2a21" stroke-width="2.5"/>
+        </svg>
+      </div>
+    </div>
+
+    <button class="story-btn" id="holdWolfBtn" type="button">🌬️ Tap &amp; Hold to Huff</button>
+
+    <div class="party-card" id="partyCard">
+      <div style="display:flex; justify-content:center; gap:2px; margin-bottom:4px;">
+        <svg class="pig-party-bounce" width="48" height="60" viewBox="0 0 86 114"><use href="#svgPigParty"/></svg>
+        <svg class="pig-party-bounce delay-1" width="48" height="60" viewBox="0 0 86 114"><use href="#svgPigParty"/></svg>
+        <svg class="pig-party-bounce delay-2" width="48" height="60" viewBox="0 0 86 114"><use href="#svgPigParty"/></svg>
+      </div>
+      <img class="party-photo" id="partyPhoto" alt="Birthday memory" style="display:none;" />
+      <h1 class="party-title" id="partyTitle">Happy Birthday!</h1>
+      <p class="party-msg" id="partyMsg"></p>
+      <div class="party-from" id="partyFrom"></div>
+      <button class="story-btn sage" id="toCozyBtn" type="button">Blow Out the Birthday Candle 🎂</button>
+    </div>
+  </section>
+
+  <!-- SCENE 5: Birthday Cake & Loopable Candle Blow-Out -->
+  <section class="scene" id="scene5">
+    <span class="chapter-tag">Chapter 5 · Make a Wish</span>
+    <div class="story-caption">Let's huff and puff and blow this candle!</div>
+
+    <div class="cake-party-room">
+      <div class="wish-sub">Make a wish ✨</div>
+
+      <!-- Top center pig behind cake -->
+      <div style="margin-bottom:-18px; display:flex; justify-content:center;">
+        <svg class="pig-party-bounce delay-1" width="64" height="80" viewBox="0 0 86 114"><use href="#svgPigParty"/></svg>
+      </div>
+
+      <div class="cake-row">
+        <svg class="pig-party-bounce" width="70" height="88" viewBox="0 0 86 114"><use href="#svgPigParty"/></svg>
+
+        <!-- Clickable Cake & Candle -->
+        <div class="candle-area" id="candleTrigger" role="button" tabindex="0" aria-label="Click the candle to blow it out or relight">
+          <div class="smoke-puff" id="smokePuff">💨</div>
+          <div class="flame" id="candleFlame"></div>
+          <svg width="128" height="106" viewBox="0 0 128 106">
+            <rect x="57" y="4" width="14" height="32" rx="3" fill="#fffdf5" stroke="#3c2a21" stroke-width="2.2"/>
+            <path d="M57 14 L71 10 M57 24 L71 20" stroke="#e56b6f" stroke-width="3.5"/>
+            <rect x="26" y="34" width="76" height="28" rx="8" fill="#ffd6e0" stroke="#3c2a21" stroke-width="2.5"/>
+            <path d="M26 44 q10 10 20 0 t20 0 t20 0 t16 0" fill="none" stroke="#e56b6f" stroke-width="4" stroke-linecap="round"/>
+            <rect x="12" y="58" width="104" height="36" rx="10" fill="#f7c873" stroke="#3c2a21" stroke-width="2.5"/>
+            <path d="M12 68 q13 10 26 0 t26 0 t26 0 t26 0" fill="#fffaf0" stroke="#3c2a21" stroke-width="2"/>
+            <ellipse cx="64" cy="96" rx="58" ry="7" fill="#e6ecf5" stroke="#3c2a21" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <svg class="pig-party-bounce delay-2" width="70" height="88" viewBox="0 0 86 114"><use href="#svgPigParty"/></svg>
+      </div>
+
+      <div class="wish-done-msg" id="wishDoneMsg">Tap the candle to blow it out!</div>
+    </div>
+
+    <button class="story-btn gold" id="blowCandleBtn" type="button">💨 Blow the Candle</button>
+
+    <footer class="store-credit">
+      made at <a href="https://payhip.com/DeltaGamma/" target="_blank" rel="noopener">DeltaGamma</a>
+    </footer>
+  </section>
+
+  <script>
+    function decodePayload(encoded) {
+      const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    const defaultData = {
+      to: '',
+      from: 'Your Biggest Fan',
+      msg: 'Wishing you a birthday filled with giggles, cake, awesome adventures, and memories built to last! 🎂❤️',
+      words: 'STRONG|KIND|BRIGHT|UNSTOPPABLE',
+      photo: ''
+    };
+
+    let data = defaultData;
+    const rawC = new URLSearchParams(window.location.search).get('c');
+    if (rawC) {
+      try { data = { ...defaultData, ...decodePayload(rawC) }; }
+      catch (e) { data = defaultData; }
+    }
+
+    const brickWords = (data.words || defaultData.words)
+      .split('|')
+      .map(w => w.trim().toUpperCase())
+      .filter(Boolean)
+      .slice(0, 5);
+    if (brickWords.length === 0) brickWords.push('STRONG', 'KIND', 'BRIGHT', 'UNSTOPPABLE');
+
+    document.getElementById('partyTitle').textContent = data.to
+      ? `Happy Birthday, ${data.to}!`
+      : 'Happy Birthday!';
+    document.getElementById('partyMsg').textContent = data.msg || defaultData.msg;
+    document.getElementById('partyFrom').textContent = data.from ? `— ${data.from}` : '';
+
+    if (data.photo && /^https?:\/\//i.test(data.photo)) {
+      const img = document.getElementById('partyPhoto');
+      img.src = data.photo;
+      img.style.display = 'block';
+    }
+
+    // Audio Engine
+    let soundOn = true;
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    function getCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880.0, 783.99];
+    function startBgm() {
+      if (bgmTimer || !soundOn) return;
+      getCtx();
+      bgmTimer = setInterval(() => {
+        if (!soundOn) return;
+        playTone(melody[bgmStep % melody.length], 'triangle', 0.28, 0.025, 0);
+        bgmStep++;
+      }, 420);
+    }
+    function stopBgm() {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+
+    const audioToggle = document.getElementById('audioToggle');
+    function unlockAudio(e) {
+      if (e.target === audioToggle || audioToggle.contains(e.target)) return;
+      if (soundOn) startBgm();
+      document.removeEventListener('click', unlockAudio);
+      document.removeEventListener('touchend', unlockAudio);
+    }
+    document.addEventListener('click', unlockAudio);
+    document.addEventListener('touchend', unlockAudio, { passive: true });
+
+    audioToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundOn = !soundOn;
+      audioToggle.textContent = soundOn ? '🔊 Music On' : '🔇 Muted';
+      if (soundOn) { getCtx().resume(); startBgm(); }
+      else { stopBgm(); }
+    });
+
+    function playTone(freq, type = 'triangle', dur = 0.2, vol = 0.14, delay = 0) {
+      if (!soundOn) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + delay;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.04);
+      } catch (e) {}
+    }
+
+    function playSqueak() {
+      playTone(880, 'sine', 0.12, 0.14, 0);
+      playTone(1180, 'sine', 0.14, 0.12, 0.07);
+    }
+
+    function playThud(pitch = 160) {
+      playTone(pitch, 'square', 0.09, 0.11, 0);
+    }
+
+    function playClapsAndCheers() {
+      if (!soundOn) return;
+      try {
+        const ctx = getCtx();
+        for (let i = 0; i < 16; i++) {
+          const delay = i * 0.11 + Math.random() * 0.05;
+          const dur = 0.065;
+          const bufSize = Math.floor(ctx.sampleRate * dur);
+          const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let j = 0; j < bufSize; j++) {
+            ch[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufSize * 0.35));
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1100 + Math.random() * 900;
+          filter.Q.value = 1.4;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.22, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(ctx.currentTime + delay);
+        }
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          playTone(freq, 'triangle', 0.45, 0.12, idx * 0.08);
+        });
+      } catch (e) {}
+    }
+
+    // Canvas Confetti
+    const canvas = document.getElementById('fxCanvas');
+    const cctx = canvas.getContext('2d');
+    let W = window.innerWidth, H = window.innerHeight;
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+
+    let pieces = [];
+    function burst(x, y, colors, count = 45, spread = 8) {
+      for (let i = 0; i < count; i++) {
+        pieces.push({
+          x, y,
+          vx: (Math.random() - 0.5) * spread * 2,
+          vy: -4 - Math.random() * 8,
+          w: 6 + Math.random() * 6,
+          h: 5 + Math.random() * 6,
+          rot: Math.random() * 6,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+    function loop() {
+      cctx.clearRect(0, 0, W, H);
+      pieces = pieces.filter(p => p.life > 0.03 && p.y < H + 30);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.rot += p.vrot;
+        p.life -= 0.01;
+        cctx.save();
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cctx.restore();
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    // Floating Balloons IN FRONT of the screen
+    const balloonLayer = document.getElementById('balloonLayer');
+    function launchBalloons() {
+      const colors = ['#e56b6f', '#f6c453', '#7ec8e3', '#8ab17d', '#f4a8b8', '#b388eb'];
+      for (let i = 0; i < 14; i++) {
+        const b = document.createElement('div');
+        b.className = 'balloon';
+        b.style.left = `${5 + Math.random() * 88}%`;
+        b.style.background = colors[i % colors.length];
+        b.style.animationDuration = `${4.5 + Math.random() * 3.5}s`;
+        b.style.animationDelay = `${Math.random() * 1.4}s`;
+        balloonLayer.appendChild(b);
+        setTimeout(() => b.remove(), 9500);
+      }
+    }
+
+    // Navigation
+    const scenes = [1, 2, 3, 4, 5].map(n => document.getElementById(`scene${n}`));
+    const dots = Array.from(document.querySelectorAll('.dot'));
+    const replayBtn = document.getElementById('replayBtn');
+
+    function goScene(n) {
+      scenes.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+      dots.forEach((d, i) => d.classList.toggle('active', i === n - 1));
+      document.body.classList.toggle('cozy-bg', n === 5);
+      replayBtn.style.visibility = n === 5 ? 'visible' : 'hidden';
+    }
+
+    // Scene 1: Straw House
+    const strawHouse = document.getElementById('strawHouse');
+    const strawSign = document.getElementById('strawSign');
+    const huffStrawBtn = document.getElementById('huffStrawBtn');
+    let strawDone = false;
+
+    function blowStraw() {
+      if (strawDone) return;
+      strawDone = true;
+      strawHouse.classList.add('blown');
+      strawSign.classList.add('show');
+      huffStrawBtn.style.visibility = 'hidden';
+      playSqueak();
+      burst(W * 0.5, H * 0.5, ['#f9dc79', '#e6b84c', '#d89e2e', '#fff3c4'], 48, 8.5);
+      setTimeout(() => goScene(2), 1850);
+    }
+    huffStrawBtn.addEventListener('click', blowStraw);
+    let swipeStartX = null;
+    document.getElementById('strawStage').addEventListener('touchstart', e => {
+      swipeStartX = e.touches[0].clientX;
+    }, { passive: true });
+    document.getElementById('strawStage').addEventListener('touchend', e => {
+      if (swipeStartX !== null && e.changedTouches[0].clientX - swipeStartX > 36) blowStraw();
+      swipeStartX = null;
+    });
+
+    // Scene 2: Stick House
+    let stickTaps = 0;
+    const stickHouse = document.getElementById('stickHouse');
+    const stickCount = document.getElementById('stickCount');
+    const stickSign = document.getElementById('stickSign');
+    const huffStickBtn = document.getElementById('huffStickBtn');
+
+    huffStickBtn.addEventListener('click', () => {
+      if (stickTaps >= 3) return;
+      stickTaps++;
+      stickCount.textContent = stickTaps;
+      if (stickTaps === 1) {
+        stickHouse.classList.remove('wobble1');
+        void stickHouse.offsetWidth;
+        stickHouse.classList.add('wobble1');
+        playThud(190);
+      } else if (stickTaps === 2) {
+        stickHouse.classList.remove('wobble2');
+        void stickHouse.offsetWidth;
+        stickHouse.classList.add('wobble2');
+        playThud(150);
+      } else {
+        stickHouse.classList.add('collapsed');
+        stickSign.classList.add('show');
+        huffStickBtn.style.visibility = 'hidden';
+        playThud(110);
+        burst(W * 0.5, H * 0.5, ['#8b5a2b', '#b68052', '#582f0e', '#d4a373'], 42, 7);
+        setTimeout(() => goScene(3), 1850);
+      }
+    });
+
+    // Scene 3: Build Brick House (with longer pause before Scene 4)
+    const brickOutline = document.getElementById('brickOutline');
+    const brickTray = document.getElementById('brickTray');
+    const headlineFlash = document.getElementById('headlineFlash');
+    let placedCount = 0;
+
+    function buildTray() {
+      brickOutline.innerHTML = '';
+      brickTray.innerHTML = '';
+      placedCount = 0;
+      headlineFlash.textContent = 'Tap a brick below!';
+      brickWords.forEach((word) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'brick-btn';
+        b.textContent = `★ ${word}`;
+        b.addEventListener('click', () => {
+          if (b.classList.contains('used')) return;
+          b.classList.add('used');
+          const placed = document.createElement('div');
+          placed.className = 'placed-brick';
+          placed.textContent = word;
+          brickOutline.appendChild(placed);
+          headlineFlash.textContent = `${word}!`;
+          playTone(440 + placedCount * 95, 'triangle', 0.22, 0.16);
+          placedCount++;
+          if (placedCount === brickWords.length) {
+            headlineFlash.textContent = 'Built to Last! ✨';
+            setTimeout(() => goScene(4), 2400);
+          }
+        });
+        brickTray.appendChild(b);
+      });
+    }
+    buildTray();
+
+    // Scene 4: Grand Wolf Test -> "And the big bad wolf ran away!" -> Party Reveal
+    const holdWolfBtn = document.getElementById('holdWolfBtn');
+    const finalWolf = document.getElementById('finalWolf');
+    const frontDoor = document.getElementById('frontDoor');
+    const brickStage = document.getElementById('brickStage');
+    const partyCard = document.getElementById('partyCard');
+    const wolfPrompt = document.getElementById('wolfPrompt');
+    const wolfRanBanner = document.getElementById('wolfRanBanner');
+    let holdTimer = null;
+    let wolfDone = false;
+
+    function triggerParty() {
+      if (wolfDone) return;
+      wolfDone = true;
+      clearTimeout(holdTimer);
+      finalWolf.classList.remove('big-puff', 'peek-motion');
+      finalWolf.classList.add('tumbled');
+      frontDoor.classList.add('open');
+      wolfRanBanner.classList.add('show');
+      playTone(523.25, 'triangle', 0.2, 0.16, 0);
+      playTone(659.25, 'triangle', 0.2, 0.16, 0.08);
+      playTone(783.99, 'triangle', 0.35, 0.16, 0.16);
+      burst(W * 0.5, H * 0.45, ['#e56b6f', '#f6c453', '#7ec8e3', '#8ab17d', '#f4a8b8'], 80, 9.5);
+
+      setTimeout(() => {
+        holdWolfBtn.style.display = 'none';
+        wolfPrompt.style.display = 'none';
+        brickStage.style.display = 'none';
+        partyCard.classList.add('show');
+      }, 1500);
+    }
+
+    function startHold() {
+      if (wolfDone) return;
+      finalWolf.classList.add('big-puff');
+      holdWolfBtn.textContent = '💨 Puffing up...';
+      holdTimer = setTimeout(triggerParty, 550);
+    }
+    function endHold() {
+      if (wolfDone) return;
+      clearTimeout(holdTimer);
+      triggerParty();
+    }
+
+    holdWolfBtn.addEventListener('pointerdown', startHold);
+    holdWolfBtn.addEventListener('pointerup', endHold);
+    holdWolfBtn.addEventListener('click', endHold);
+
+    document.getElementById('toCozyBtn').addEventListener('click', () => goScene(5));
+
+    // Scene 5: Loopable Candle Blow-Out
+    const candleFlame = document.getElementById('candleFlame');
+    const smokePuff = document.getElementById('smokePuff');
+    const wishDoneMsg = document.getElementById('wishDoneMsg');
+    const blowCandleBtn = document.getElementById('blowCandleBtn');
+    const candleTrigger = document.getElementById('candleTrigger');
+    let candleBlown = false;
+
+    function relightCandle() {
+      candleBlown = false;
+      candleFlame.classList.remove('out');
+      smokePuff.classList.remove('show');
+      wishDoneMsg.textContent = 'Tap the candle to blow it out again!';
+      blowCandleBtn.textContent = '💨 Blow the Candle';
+      playTone(660, 'sine', 0.14, 0.12);
+    }
+
+    function toggleCandle() {
+      if (candleBlown) {
+        relightCandle();
+        return;
+      }
+      candleBlown = true;
+      candleFlame.classList.add('out');
+      smokePuff.classList.remove('show');
+      void smokePuff.offsetWidth;
+      smokePuff.classList.add('show');
+      wishDoneMsg.textContent = '🎉 Yay! Happy Birthday! Built to last! ❤️';
+      blowCandleBtn.textContent = '🕯️ Relight Candle';
+      playClapsAndCheers();
+      launchBalloons();
+      burst(W * 0.5, H * 0.45, ['#e56b6f', '#f6c453', '#7ec8e3', '#8ab17d', '#f4a8b8', '#b388eb'], 95, 10.5);
+    }
+
+    candleTrigger.addEventListener('click', toggleCandle);
+    blowCandleBtn.addEventListener('click', toggleCandle);
+
+    replayBtn.addEventListener('click', () => {
+      strawDone = false;
+      strawHouse.classList.remove('blown');
+      strawSign.classList.remove('show');
+      huffStrawBtn.style.visibility = 'visible';
+
+      stickTaps = 0;
+      stickCount.textContent = '0';
+      stickHouse.classList.remove('wobble1', 'wobble2', 'collapsed');
+      stickSign.classList.remove('show');
+      huffStickBtn.style.visibility = 'visible';
+
+      buildTray();
+
+      wolfDone = false;
+      finalWolf.classList.remove('big-puff', 'tumbled');
+      finalWolf.classList.add('peek-motion');
+      frontDoor.classList.remove('open');
+      wolfRanBanner.classList.remove('show');
+      holdWolfBtn.textContent = '🌬️ Tap & Hold to Huff';
+      holdWolfBtn.style.display = 'inline-block';
+      wolfPrompt.style.display = 'block';
+      brickStage.style.display = 'flex';
+      partyCard.classList.remove('show');
+
+      candleBlown = false;
+      candleFlame.classList.remove('out');
+      smokePuff.classList.remove('show');
+      wishDoneMsg.textContent = 'Tap the candle to blow it out!';
+      blowCandleBtn.textContent = '💨 Blow the Candle';
+      balloonLayer.innerHTML = '';
+
+      goScene(1);
+    });
+  </script>
+</body>
+</html>
