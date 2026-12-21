@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Just Right — A Cozy Birthday Surprise 🐻</title>
+
+  <!-- Open Graph tags for WhatsApp preview (replace og:image with an absolute https:// URL) -->
+  <meta property="og:title" content="Just Right — A Cozy Birthday Surprise! 🐻💛" />
+  <meta property="og:description" content="Knock on the cottage door, taste the porridge, try the chairs, and open your bear-sized birthday surprise!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://skourmail.github.io/deltagamma-cards/just-right-preview.png" />
+
+  <style>
+    :root {
+      --ink: #3e2723;
+      --cream: #fffaf0;
+      --paper: #fdf5e4;
+      --honey: #f2b749;
+      --honey-dark: #c98a1d;
+      --berry: #d96b6b;
+      --sage: #6c9a5e;
+      --sky-top: #a7d8de;
+      --sky-bot: #f6efd6;
+      --wood: #8c5a3c;
+      --wood-dark: #5c3721;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Georgia", "Palatino Linotype", serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 58%, #9cc670 58%, #6d9c48 100%);
+      color: var(--ink);
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+      position: relative;
+      transition: background 0.7s ease;
+    }
+
+    body.indoor {
+      background: linear-gradient(180deg, #fae8c8 0%, #f0cfa0 62%, #b57c51 62%, #7d4e2d 100%);
+    }
+
+    body.golden-hour {
+      background: linear-gradient(180deg, #f4a261 0%, #e76f51 52%, #5f3729 52%, #3a2018 100%);
+    }
+
+    canvas#fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Top controls */
+    .top-bar {
+      position: fixed;
+      top: 12px; left: 12px; right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .pill-ctrl {
+      pointer-events: auto;
+      background: rgba(255, 250, 240, 0.92);
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(62, 39, 35, 0.16);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: rgba(255, 250, 240, 0.85);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 2px solid rgba(62, 39, 35, 0.35);
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(62, 39, 35, 0.22);
+      transition: all 0.3s ease;
+    }
+    .dot.active {
+      width: 18px;
+      border-radius: 999px;
+      background: var(--berry);
+    }
+
+    /* Scenes */
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 58px 18px 22px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      z-index: 10;
+    }
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .chapter-tag {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6b4423;
+      background: rgba(255, 250, 240, 0.88);
+      border: 1.5px solid rgba(62, 39, 35, 0.3);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 8px;
+    }
+
+    .story-caption {
+      background: var(--paper);
+      border: 2px solid rgba(62, 39, 35, 0.55);
+      border-radius: 18px;
+      padding: 10px 16px;
+      font-size: 15px;
+      line-height: 1.4;
+      max-width: 340px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(62, 39, 35, 0.14);
+    }
+
+    .story-btn {
+      background: linear-gradient(180deg, #f8d477, #e5a535);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(62, 39, 35, 0.2);
+      transition: transform 0.12s ease;
+    }
+    .story-btn:active { transform: scale(0.96); }
+    .story-btn.berry {
+      background: linear-gradient(180deg, #e5807f, #c85250);
+      color: #fffaf0;
+    }
+    .story-btn.sage {
+      background: linear-gradient(180deg, #88b478, #5c8a4c);
+      color: #fffaf0;
+    }
+
+    /* Scene 1: Cottage Door */
+    .cottage-wrap {
+      position: relative;
+      width: 240px;
+      height: 220px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .smoke-curl {
+      position: absolute;
+      right: 48px;
+      top: 0;
+      font-size: 22px;
+      opacity: 0.7;
+      animation: curlUp 2.6s ease-in-out infinite;
+    }
+    @keyframes curlUp {
+      0% { transform: translateY(8px) scale(0.8); opacity: 0.2; }
+      50% { opacity: 0.8; }
+      100% { transform: translateY(-28px) translateX(10px) scale(1.25); opacity: 0; }
+    }
+    .door-panel {
+      transform-origin: 96px 198px;
+      transition: transform 0.65s ease;
+    }
+    .door-panel.open { transform: scaleX(0.2); }
+    .knock-bump { animation: knockShake 0.22s ease; }
+    @keyframes knockShake {
+      25% { transform: scale(0.97) rotate(-1.5deg); }
+      75% { transform: scale(1.02) rotate(1.5deg); }
+    }
+    .status-note {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #5c3721;
+      min-height: 22px;
+      margin-top: 6px;
+    }
+
+    /* Scene 2: Porridge Bowls */
+    .table-stage {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #b57c51, #8c5a3c);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 20px 10px 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 22px rgba(62, 39, 35, 0.22);
+    }
+    .bowl-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bowl-label {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fffaf0;
+      background: rgba(62, 39, 35, 0.55);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .bowl-btn.hot-shake { animation: shakeHot 0.45s ease; }
+    .bowl-btn.cold-shiver { animation: shiverCold 0.45s ease; }
+    .bowl-btn.just-right { transform: scale(1.12); filter: drop-shadow(0 0 12px #ffe082); }
+    @keyframes shakeHot {
+      20%, 60% { transform: translateX(-6px) rotate(-4deg); }
+      40%, 80% { transform: translateX(6px) rotate(4deg); }
+    }
+    @keyframes shiverCold {
+      20%, 60% { transform: translateX(-3px); }
+      40%, 80% { transform: translateX(3px); }
+    }
+
+    /* Scene 3: Three Chairs */
+    .chairs-stage {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 250, 240, 0.72);
+      border: 2.5px solid rgba(62, 39, 35, 0.35);
+      border-radius: 22px;
+      padding: 18px 10px 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      margin-bottom: 12px;
+    }
+    .chair-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chair-btn.boing { animation: boingAnim 0.45s ease; }
+    .chair-btn.wobble { animation: wobbleSqueak 0.5s ease; }
+    .chair-btn.cozy { transform: scale(1.1); filter: drop-shadow(0 0 14px #f6c453); }
+    @keyframes boingAnim {
+      30% { transform: scaleY(0.75) scaleX(1.15); }
+      60% { transform: scaleY(1.12) scaleX(0.92); }
+    }
+    @keyframes wobbleSqueak {
+      25% { transform: rotate(-10deg); }
+      50% { transform: rotate(10deg); }
+      75% { transform: rotate(-5deg); }
+    }
+    .headline-ribbon {
+      min-height: 30px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #a4412e;
+      margin-top: 6px;
+    }
+
+    /* Scene 4: Quilt Reveal */
+    .quilt-stage {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      min-height: 230px;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(62, 39, 35, 0.22);
+      margin-bottom: 12px;
+    }
+    .quilt-cover {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(45deg, rgba(217, 107, 107, 0.88) 0 28px, rgba(242, 183, 73, 0.88) 28px 56px),
+        #d96b6b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fffaf0;
+      font-family: system-ui, -apple-system, sans-serif;
+      cursor: pointer;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      z-index: 8;
+      touch-action: none;
+    }
+    .quilt-cover.pulled {
+      transform: translateY(105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .party-photo {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--honey-dark);
+      margin: 6px auto 8px;
+      display: block;
+    }
+    .reveal-title { font-size: 21px; color: #b54534; margin-bottom: 6px; }
+    .reveal-msg { font-size: 14px; line-height: 1.48; white-space: pre-wrap; margin-bottom: 8px; }
+    .reveal-from {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sage);
+    }
+
+    /* Scene 5: Golden Hour Window & Bear Hug */
+    .window-box {
+      position: relative;
+      width: 100%;
+      max-width: 330px;
+      background: #4b2d1f;
+      border: 6px solid #2e1b12;
+      border-radius: 22px;
+      padding: 18px 12px 12px;
+      box-shadow: inset 0 0 28px rgba(248, 212, 119, 0.35), 0 12px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+      overflow: visible;
+    }
+    .bears-window {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      align-items: flex-end;
+    }
+    .bear-wave {
+      animation: gentleWave 2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .bear-wave:nth-child(2) { animation-delay: 0.3s; }
+    .bear-wave:nth-child(3) { animation-delay: 0.6s; }
+    @keyframes gentleWave {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-4px); }
+    }
+    .cake-centerpiece {
+      font-size: 48px;
+      margin-top: -16px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+    }
+    .heart-float {
+      position: fixed;
+      font-size: 28px;
+      pointer-events: none;
+      z-index: 48;
+      animation: floatUpHeart 1.8s ease-out forwards;
+    }
+    @keyframes floatUpHeart {
+      0% { transform: translate(-50%, 0) scale(0.6); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx, 0px)), -150px) scale(1.3); opacity: 0; }
+    }
+    .balloon-float {
+      position: fixed;
+      font-size: 38px;
+      pointer-events: none;
+      z-index: 46;
+      animation: floatUpBalloon 2.8s ease-out forwards;
+    }
+    @keyframes floatUpBalloon {
+      0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx, 0px)), -105vh) rotate(var(--rot, 12deg)) scale(1.1); opacity: 0.9; }
+    }
+    .hug-msg {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff3cc;
+      min-height: 24px;
+      margin-top: 10px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .store-credit {
+      margin-top: 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      color: rgba(255, 250, 240, 0.85);
+    }
+    .store-credit a {
+      color: #ffe082;
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px dotted #ffe082;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Reusable SVG Bear Character -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <radialGradient id="bearFur" cx="40%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#c69c6d"/>
+        <stop offset="100%" stop-color="#8c5a32"/>
+      </radialGradient>
+      <g id="svgBearParty">
+        <!-- Ears -->
+        <circle cx="24" cy="28" r="10" fill="url(#bearFur)" stroke="#3e2723" stroke-width="2.4"/>
+        <circle cx="58" cy="28" r="10" fill="url(#bearFur)" stroke="#3e2723" stroke-width="2.4"/>
+        <circle cx="24" cy="28" r="5" fill="#e6c3a1"/>
+        <circle cx="58" cy="28" r="5" fill="#e6c3a1"/>
+        <!-- Body -->
+        <ellipse cx="41" cy="76" rx="22" ry="20" fill="url(#bearFur)" stroke="#3e2723" stroke-width="2.4"/>
+        <!-- Head -->
+        <circle cx="41" cy="44" r="22" fill="url(#bearFur)" stroke="#3e2723" stroke-width="2.4"/>
+        <!-- Snout -->
+        <ellipse cx="41" cy="51" rx="10" ry="7.5" fill="#f3dfc1" stroke="#3e2723" stroke-width="2"/>
+        <ellipse cx="41" cy="48" rx="4" ry="2.8" fill="#3e2723"/>
+        <path d="M36 55 Q41 59 46 55" fill="none" stroke="#3e2723" stroke-width="2" stroke-linecap="round"/>
+        <!-- Eyes -->
+        <circle cx="33" cy="39" r="2.8" fill="#3e2723"/>
+        <circle cx="49" cy="39" r="2.8" fill="#3e2723"/>
+        <!-- Rosy cheeks -->
+        <ellipse cx="26" cy="48" rx="4" ry="2.6" fill="#e5807f" opacity="0.55"/>
+        <ellipse cx="56" cy="48" rx="4" ry="2.6" fill="#e5807f" opacity="0.55"/>
+        <!-- Party Hat -->
+        <path d="M29 24 L41 2 L53 24 Z" fill="#d96b6b" stroke="#3e2723" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="41" cy="3" r="3.5" fill="#f2b749" stroke="#3e2723" stroke-width="1.5"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="top-bar">
+    <button class="pill-ctrl" id="replayBtn" type="button" style="visibility:hidden;">↻ Replay</button>
+    <div class="dots" id="dots">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+    <button class="pill-ctrl" id="audioToggle" type="button">🔊 Music On</button>
+  </div>
+
+  <!-- SCENE 1: Knock on the Cottage Door -->
+  <section class="scene active" id="scene1">
+    <span class="chapter-tag">Scene 1 · Forest Cottage</span>
+    <div class="story-caption">Smells like something sweet inside! Knock on the door to peek in.</div>
+
+    <div class="cottage-wrap" id="cottageDoor" role="button" tabindex="0" aria-label="Knock on the cottage door">
+      <div class="smoke-curl">〰️</div>
+      <svg viewBox="0 0 240 220" width="240" height="220">
+        <!-- Chimney -->
+        <rect x="164" y="28" width="26" height="52" rx="3" fill="#a8553d" stroke="#3e2723" stroke-width="3"/>
+        <!-- Roof -->
+        <path d="M20 96 L120 26 L220 96 Z" fill="#7c4a2d" stroke="#3e2723" stroke-width="3.2" stroke-linejoin="round"/>
+        <!-- Walls -->
+        <rect x="40" y="96" width="160" height="106" rx="8" fill="#f7e7c8" stroke="#3e2723" stroke-width="3.2"/>
+        <!-- Windows with flower boxes -->
+        <rect x="54" y="114" width="32" height="32" rx="5" fill="#ffe082" stroke="#3e2723" stroke-width="2.5"/>
+        <rect x="154" y="114" width="32" height="32" rx="5" fill="#ffe082" stroke="#3e2723" stroke-width="2.5"/>
+        <rect x="50" y="146" width="40" height="10" rx="3" fill="#8c5a3c" stroke="#3e2723" stroke-width="2"/>
+        <rect x="150" y="146" width="40" height="10" rx="3" fill="#8c5a3c" stroke="#3e2723" stroke-width="2"/>
+        <circle cx="62" cy="144" r="4" fill="#d96b6b"/>
+        <circle cx="72" cy="143" r="4" fill="#f2b749"/>
+        <circle cx="82" cy="144" r="4" fill="#d96b6b"/>
+        <circle cx="162" cy="144" r="4" fill="#f2b749"/>
+        <circle cx="172" cy="143" r="4" fill="#d96b6b"/>
+        <circle cx="182" cy="144" r="4" fill="#f2b749"/>
+        <!-- Warm Door Interior -->
+        <rect x="96" y="128" width="48" height="74" rx="22" fill="#f6c453" stroke="#3e2723" stroke-width="2.5"/>
+        <!-- Door -->
+        <rect class="door-panel" id="doorPanel" x="96" y="128" width="48" height="74" rx="22" fill="#6b3e26" stroke="#3e2723" stroke-width="3"/>
+        <circle class="door-panel" id="doorKnob" cx="134" cy="168" r="3.8" fill="#f2b749" stroke="#3e2723" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <button class="story-btn" id="knockBtn" type="button">🚪 Knock (<span id="knockCount">0</span>/3)</button>
+    <div class="status-note" id="knockStatus">Tap 3 times: knock-knock-knock!</div>
+  </section>
+
+  <!-- SCENE 2: The Porridge Taste Test (Order: Big, Tiny, Middle) -->
+  <section class="scene" id="scene2">
+    <span class="chapter-tag">Scene 2 · Porridge Test</span>
+    <div class="story-caption">Tap each bowl to find the one that’s just right!</div>
+
+    <div class="table-stage">
+      <!-- Big Bowl -->
+      <button class="bowl-btn" id="bowlBig" type="button">
+        <div style="font-size:18px;">♨️🔥</div>
+        <svg width="92" height="62" viewBox="0 0 92 62">
+          <path d="M8 22 H84 C82 50 64 56 46 56 C28 56 10 50 8 22 Z" fill="#d96b6b" stroke="#3e2723" stroke-width="3"/>
+          <ellipse cx="46" cy="22" rx="38" ry="10" fill="#fbe2a7" stroke="#3e2723" stroke-width="2.5"/>
+        </svg>
+        <span class="bowl-label">Big Bowl</span>
+      </button>
+
+      <!-- Tiny Bowl -->
+      <button class="bowl-btn" id="bowlTiny" type="button">
+        <div style="font-size:16px;">❄️</div>
+        <svg width="62" height="44" viewBox="0 0 92 62">
+          <path d="M8 22 H84 C82 50 64 56 46 56 C28 56 10 50 8 22 Z" fill="#7ebdc2" stroke="#3e2723" stroke-width="3"/>
+          <ellipse cx="46" cy="22" rx="38" ry="10" fill="#e6f7fa" stroke="#3e2723" stroke-width="2.5"/>
+        </svg>
+        <span class="bowl-label">Tiny</span>
+      </button>
+
+      <!-- Middle Bowl (Just Right) -->
+      <button class="bowl-btn" id="bowlMid" type="button">
+        <div style="font-size:18px;">✨💛</div>
+        <svg width="78" height="54" viewBox="0 0 92 62">
+          <path d="M8 22 H84 C82 50 64 56 46 56 C28 56 10 50 8 22 Z" fill="#f2b749" stroke="#3e2723" stroke-width="3"/>
+          <ellipse cx="46" cy="22" rx="38" ry="10" fill="#fff3cc" stroke="#3e2723" stroke-width="2.5"/>
+        </svg>
+        <span class="bowl-label">Middle</span>
+      </button>
+    </div>
+
+    <div class="story-caption" id="porridgeFeedback" style="font-weight:700;">Try all three bowls!</div>
+  </section>
+
+  <!-- SCENE 3: Try the Three Chairs (Order: Big, Tiny, Middle) -->
+  <section class="scene" id="scene3">
+    <span class="chapter-tag">Scene 3 · Three Chairs</span>
+    <div class="story-caption">Swipe or tap to test out the best seat in the house!</div>
+
+    <div class="chairs-stage">
+      <button class="chair-btn" id="chairBig" type="button">
+        <div style="font-size:58px;">🛋️</div>
+        <span class="bowl-label">Big Armchair</span>
+      </button>
+      <button class="chair-btn" id="chairTiny" type="button">
+        <div style="font-size:38px;">🌼</div>
+        <span class="bowl-label">Tiny Stool</span>
+      </button>
+      <button class="chair-btn" id="chairMid" type="button">
+        <div style="font-size:50px;">🪑</div>
+        <span class="bowl-label">Middle Chair</span>
+      </button>
+    </div>
+
+    <div class="headline-ribbon" id="headlineRibbon">Tap each chair!</div>
+  </section>
+
+  <!-- SCENE 4: The Cozy Reveal (Two Big Bears + One Little Bear) -->
+  <section class="scene" id="scene4">
+    <span class="chapter-tag">Scene 4 · Big Bear Surprise</span>
+    <div class="story-caption" id="quiltPrompt">Pull back the quilt for a big bear surprise!</div>
+
+    <div class="quilt-stage" id="quiltStage">
+      <div class="quilt-cover" id="quiltCover">
+        <div style="font-size:36px; margin-bottom:8px;">🛏️💛</div>
+        <div style="font-size:15px; font-weight:800;">Swipe Down or Tap Quilt</div>
+      </div>
+
+      <div style="display:flex; justify-content:center; align-items:flex-end; gap:2px;">
+        <svg width="62" height="74" viewBox="0 0 82 96"><use href="#svgBearParty"/></svg>
+        <svg width="62" height="74" viewBox="0 0 82 96"><use href="#svgBearParty"/></svg>
+        <svg width="42" height="50" viewBox="0 0 82 96"><use href="#svgBearParty"/></svg>
+      </div>
+      <img class="party-photo" id="partyPhoto" alt="Birthday memory" style="display:none;" />
+      <h1 class="reveal-title" id="revealTitle">Happy Birthday!</h1>
+      <p class="reveal-msg" id="revealMsg"></p>
+      <div class="reveal-from" id="revealFrom"></div>
+    </div>
+
+    <button class="story-btn sage" id="toHugBtn" type="button" style="display:none;">Send a Bear Hug Back 🐻</button>
+  </section>
+
+  <!-- SCENE 5: A Bear Hug to Keep (Two Big Bears + One Little Bear + Birthday Cake) -->
+  <section class="scene" id="scene5">
+    <span class="chapter-tag">Scene 5 · Golden Hour</span>
+    <div class="story-caption">Send a cozy bear hug back!</div>
+
+    <div class="window-box">
+      <div class="bears-window">
+        <div class="bear-wave" style="text-align:center;">
+          <svg width="82" height="96" viewBox="0 0 82 96"><use href="#svgBearParty"/></svg>
+        </div>
+        <div class="bear-wave" style="text-align:center;">
+          <svg width="82" height="96" viewBox="0 0 82 96"><use href="#svgBearParty"/></svg>
+        </div>
+        <div class="bear-wave" style="text-align:center;">
+          <svg width="56" height="66" viewBox="0 0 82 96"><use href="#svgBearParty"/></svg>
+        </div>
+      </div>
+      <div class="cake-centerpiece">🎂</div>
+    </div>
+
+    <button class="story-btn berry" id="hugBtn" type="button">🐻 Send a Bear Hug</button>
+    <div class="hug-msg" id="hugMsg"></div>
+
+    <footer class="store-credit">
+      made at <a href="https://payhip.com/DeltaGamma/" target="_blank" rel="noopener">DeltaGamma</a>
+    </footer>
+  </section>
+
+  <script>
+    function decodePayload(encoded) {
+      const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    const defaultData = {
+      to: '',
+      from: 'With Lots of Love',
+      sweet: 'Someone here is super sweet, kind, and truly just right!',
+      msg: 'Wishing you the coziest, happiest birthday filled with laughter, cake, and big warm bear hugs! 🐻🎂💛',
+      words: 'WARM|KIND|ONE OF A KIND|JUST RIGHT JUST LIKE YOU',
+      photo: ''
+    };
+
+    let data = defaultData;
+    const rawC = new URLSearchParams(window.location.search).get('c');
+    if (rawC) {
+      try { data = { ...defaultData, ...decodePayload(rawC) }; }
+      catch (e) { data = defaultData; }
+    }
+
+    const headlineWords = (data.words || defaultData.words)
+      .split('|')
+      .map(w => w.trim().toUpperCase())
+      .filter(Boolean);
+
+    document.getElementById('revealTitle').textContent = data.to
+      ? `Happy Birthday, ${data.to}!`
+      : 'Happy Birthday!';
+    document.getElementById('revealMsg').textContent = data.msg || defaultData.msg;
+    document.getElementById('revealFrom').textContent = data.from ? `— ${data.from}` : '';
+
+    if (data.photo && /^https?:\/\//i.test(data.photo)) {
+      const img = document.getElementById('partyPhoto');
+      img.src = data.photo;
+      img.style.display = 'block';
+    }
+
+    // Audio Engine (unlocks on first tap except toggle button)
+    let soundOn = true;
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    function getCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    const cozyNotes = [392.0, 493.88, 587.33, 493.88, 329.63, 440.0, 523.25, 440.0];
+    function startBgm() {
+      if (bgmTimer || !soundOn) return;
+      getCtx();
+      bgmTimer = setInterval(() => {
+        if (!soundOn) return;
+        playTone(cozyNotes[bgmStep % cozyNotes.length], 'sine', 0.45, 0.025, 0);
+        bgmStep++;
+      }, 480);
+    }
+    function stopBgm() {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+
+    const audioToggle = document.getElementById('audioToggle');
+    function unlockAudio(e) {
+      if (e.target === audioToggle || audioToggle.contains(e.target)) return;
+      if (soundOn) startBgm();
+      document.removeEventListener('click', unlockAudio);
+      document.removeEventListener('touchend', unlockAudio);
+    }
+    document.addEventListener('click', unlockAudio);
+    document.addEventListener('touchend', unlockAudio, { passive: true });
+
+    audioToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundOn = !soundOn;
+      audioToggle.textContent = soundOn ? '🔊 Music On' : '🔇 Muted';
+      if (soundOn) { getCtx().resume(); startBgm(); }
+      else { stopBgm(); }
+    });
+
+    function playTone(freq, type = 'triangle', dur = 0.2, vol = 0.14, delay = 0) {
+      if (!soundOn) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + delay;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.04);
+      } catch (e) {}
+    }
+
+    function playKnock() {
+      playTone(150, 'square', 0.06, 0.16, 0);
+      playTone(95, 'sine', 0.08, 0.14, 0.02);
+    }
+
+    // Confetti canvas
+    const canvas = document.getElementById('fxCanvas');
+    const cctx = canvas.getContext('2d');
+    let W = window.innerWidth, H = window.innerHeight;
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+
+    let pieces = [];
+    function burst(x, y, colors, count = 55, spread = 8) {
+      for (let i = 0; i < count; i++) {
+        pieces.push({
+          x, y,
+          vx: (Math.random() - 0.5) * spread * 2,
+          vy: -4 - Math.random() * 8,
+          w: 6 + Math.random() * 6,
+          h: 5 + Math.random() * 6,
+          rot: Math.random() * 6,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+    function fxLoop() {
+      cctx.clearRect(0, 0, W, H);
+      pieces = pieces.filter(p => p.life > 0.03 && p.y < H + 30);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.2;
+        p.rot += p.vrot;
+        p.life -= 0.011;
+        cctx.save();
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cctx.restore();
+      });
+      requestAnimationFrame(fxLoop);
+    }
+    fxLoop();
+
+    // Navigation
+    const scenes = [1, 2, 3, 4, 5].map(n => document.getElementById(`scene${n}`));
+    const dots = Array.from(document.querySelectorAll('.dot'));
+    const replayBtn = document.getElementById('replayBtn');
+
+    function goScene(n) {
+      scenes.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+      dots.forEach((d, i) => d.classList.toggle('active', i === n - 1));
+      document.body.classList.toggle('indoor', n === 2 || n === 3 || n === 4);
+      document.body.classList.toggle('golden-hour', n === 5);
+      replayBtn.style.visibility = n === 5 ? 'visible' : 'hidden';
+    }
+
+    // Scene 1: Knock 3 times
+    let knocks = 0;
+    const cottageDoor = document.getElementById('cottageDoor');
+    const doorPanel = document.getElementById('doorPanel');
+    const doorKnob = document.getElementById('doorKnob');
+    const knockCount = document.getElementById('knockCount');
+    const knockStatus = document.getElementById('knockStatus');
+
+    function doKnock() {
+      if (knocks >= 3) return;
+      knocks++;
+      knockCount.textContent = knocks;
+      cottageDoor.classList.remove('knock-bump');
+      void cottageDoor.offsetWidth;
+      cottageDoor.classList.add('knock-bump');
+      playKnock();
+      if (knocks === 3) {
+        doorPanel.classList.add('open');
+        doorKnob.classList.add('open');
+        knockStatus.textContent = 'Creak… come on inside!';
+        setTimeout(() => goScene(2), 950);
+      } else {
+        knockStatus.textContent = `Knock ${knocks}! Keep knocking…`;
+      }
+    }
+    cottageDoor.addEventListener('click', doKnock);
+    document.getElementById('knockBtn').addEventListener('click', doKnock);
+
+    // Scene 2: Porridge Test
+    const porridgeFeedback = document.getElementById('porridgeFeedback');
+    let triedMiddle = false;
+
+    document.getElementById('bowlBig').addEventListener('click', function () {
+      this.classList.remove('hot-shake');
+      void this.offsetWidth;
+      this.classList.add('hot-shake');
+      playTone(220, 'sawtooth', 0.18, 0.1);
+      porridgeFeedback.textContent = '🔥 Sizzle! Ooh, too spicy!';
+    });
+
+    document.getElementById('bowlTiny').addEventListener('click', function () {
+      this.classList.remove('cold-shiver');
+      void this.offsetWidth;
+      this.classList.add('cold-shiver');
+      playTone(980, 'sine', 0.22, 0.12);
+      porridgeFeedback.textContent = '❄️ Brr! Too chilly!';
+    });
+
+    document.getElementById('bowlMid').addEventListener('click', function () {
+      if (triedMiddle) return;
+      triedMiddle = true;
+      this.classList.add('just-right');
+      playTone(523.25, 'triangle', 0.22, 0.14, 0);
+      playTone(659.25, 'triangle', 0.25, 0.14, 0.1);
+      playTone(783.99, 'triangle', 0.35, 0.14, 0.2);
+      porridgeFeedback.textContent = `💛 Mmm… just right! ${data.sweet || defaultData.sweet}`;
+      burst(W * 0.5, H * 0.5, ['#f2b749', '#fff3cc', '#e5807f'], 34, 6);
+      setTimeout(() => goScene(3), 2200);
+    });
+
+    // Scene 3: Three Chairs
+    const headlineRibbon = document.getElementById('headlineRibbon');
+    let chairDone = false;
+
+    document.getElementById('chairBig').addEventListener('click', function () {
+      this.classList.remove('boing');
+      void this.offsetWidth;
+      this.classList.add('boing');
+      playTone(180, 'triangle', 0.2, 0.16);
+      headlineRibbon.textContent = 'BOING! Way too squishy!';
+    });
+
+    document.getElementById('chairTiny').addEventListener('click', function () {
+      this.classList.remove('wobble');
+      void this.offsetWidth;
+      this.classList.add('wobble');
+      playTone(760, 'sine', 0.16, 0.12);
+      headlineRibbon.textContent = 'Wobble-squeak! A bit too tiny!';
+    });
+
+    document.getElementById('chairMid').addEventListener('click', function () {
+      if (chairDone) return;
+      chairDone = true;
+      this.classList.add('cozy');
+      const seq = headlineWords.length ? headlineWords : ['WARM', 'KIND', 'ONE OF A KIND', 'JUST RIGHT JUST LIKE YOU'];
+      seq.forEach((word, i) => {
+        setTimeout(() => {
+          headlineRibbon.textContent = word;
+          playTone(440 + i * 95, 'triangle', 0.24, 0.14);
+        }, i * 620);
+      });
+      setTimeout(() => goScene(4), seq.length * 620 + 1150);
+    });
+
+    // Scene 4: Pull Back Quilt
+    const quiltCover = document.getElementById('quiltCover');
+    const quiltPrompt = document.getElementById('quiltPrompt');
+    const toHugBtn = document.getElementById('toHugBtn');
+    let quiltPulled = false;
+
+    function pullQuilt() {
+      if (quiltPulled) return;
+      quiltPulled = true;
+      quiltCover.classList.add('pulled');
+      quiltPrompt.textContent = 'Surprise! Three birthday bears! 🐻🎉';
+      toHugBtn.style.display = 'inline-block';
+      playTone(523.25, 'triangle', 0.22, 0.14, 0);
+      playTone(659.25, 'triangle', 0.22, 0.14, 0.08);
+      playTone(783.99, 'triangle', 0.4, 0.14, 0.16);
+      burst(W * 0.5, H * 0.48, ['#f2b749', '#d96b6b', '#88b478', '#a7d8de', '#fff3cc'], 75, 9);
+    }
+
+    quiltCover.addEventListener('click', pullQuilt);
+    let qStartY = null;
+    quiltCover.addEventListener('touchstart', e => { qStartY = e.touches[0].clientY; }, { passive: true });
+    quiltCover.addEventListener('touchend', e => {
+      if (qStartY !== null && e.changedTouches[0].clientY - qStartY > 28) pullQuilt();
+      qStartY = null;
+    });
+
+    toHugBtn.addEventListener('click', () => goScene(5));
+
+    // Scene 5: Send a Bear Hug (Hearts + Balloons + Confetti) & Replay
+    const hugMsg = document.getElementById('hugMsg');
+    document.getElementById('hugBtn').addEventListener('click', () => {
+      hugMsg.textContent = 'Coziest wishes sent! 🐻💛';
+      playTone(659.25, 'sine', 0.26, 0.14, 0);
+      playTone(880, 'sine', 0.36, 0.12, 0.1);
+
+      // Confetti burst
+      burst(W * 0.5, H * 0.52, ['#f2b749', '#d96b6b', '#88b478', '#a7d8de', '#fff3cc'], 65, 9);
+
+      // Floating hearts
+      for (let i = 0; i < 8; i++) {
+        const h = document.createElement('span');
+        h.className = 'heart-float';
+        h.textContent = i % 2 === 0 ? '💛' : '❤️';
+        h.style.left = `${36 + Math.random() * 28}%`;
+        h.style.top = '58%';
+        h.style.setProperty('--dx', `${(Math.random() - 0.5) * 180}px`);
+        h.style.animationDelay = `${i * 0.07}s`;
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 2000);
+      }
+
+      // Floating balloons
+      for (let i = 0; i < 6; i++) {
+        const b = document.createElement('span');
+        b.className = 'balloon-float';
+        b.textContent = '🎈';
+        b.style.left = `${14 + i * 14 + (Math.random() - 0.5) * 8}%`;
+        b.style.bottom = '-40px';
+        b.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`);
+        b.style.setProperty('--rot', `${(Math.random() - 0.5) * 28}deg`);
+        b.style.animationDelay = `${i * 0.12}s`;
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 3200);
+      }
+    });
+
+    replayBtn.addEventListener('click', () => {
+      knocks = 0;
+      knockCount.textContent = '0';
+      doorPanel.classList.remove('open');
+      doorKnob.classList.remove('open');
+      knockStatus.textContent = 'Tap 3 times: knock-knock-knock!';
+
+      triedMiddle = false;
+      document.getElementById('bowlMid').classList.remove('just-right');
+      porridgeFeedback.textContent = 'Try all three bowls!';
+
+      chairDone = false;
+      document.getElementById('chairMid').classList.remove('cozy');
+      headlineRibbon.textContent = 'Tap each chair!';
+
+      quiltPulled = false;
+      quiltCover.classList.remove('pulled');
+      quiltPrompt.textContent = 'Pull back the quilt for a big bear surprise!';
+      toHugBtn.style.display = 'none';
+
+      hugMsg.textContent = '';
+      goScene(1);
+    });
+  </script>
+</body>
+</html>

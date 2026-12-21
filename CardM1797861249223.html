@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just Right — Birthday Card Maker 🐻</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #fae8c8 0%, #e6b87d 100%);
+      color: #3e2723;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .panel {
+      width: 100%;
+      max-width: 470px;
+      background: #fffaf0;
+      border: 3px solid #3e2723;
+      border-radius: 24px;
+      padding: 22px;
+      height: fit-content;
+      box-shadow: 0 10px 26px rgba(62, 39, 35, 0.2);
+    }
+    h1 { font-size: 20px; color: #b54534; margin-bottom: 6px; }
+    p.sub { font-size: 13px; color: #6b4423; margin-bottom: 16px; line-height: 1.4; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3e2723;
+      margin: 12px 0 6px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 2px solid #8c5a3c;
+      background: #ffffff;
+      color: #3e2723;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    .hint { font-size: 11px; color: #7c563a; margin-top: 4px; }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 2px solid #3e2723;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-wa { background: #25d366; color: #0c2414; }
+    .btn-copy { background: #f2b749; color: #3e2723; }
+    .btn-preview { background: #fae8c8; color: #3e2723; }
+    .preview-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f6eedc;
+      border: 1.5px dashed #b57c51;
+      font-size: 12px;
+      color: #5c3721;
+      word-break: break-all;
+      line-height: 1.45;
+    }
+    .toast {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2e7d32;
+      min-height: 16px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>🐻 Just Right · Birthday Card Maker</h1>
+    <p class="sub">Personalize your 5-scene cozy cottage birthday card, then send it right on WhatsApp!</p>
+
+    <label for="toInput">To (Birthday Star's Name)</label>
+    <input id="toInput" type="text" placeholder="e.g., Maya" value="Sweetheart" />
+
+    <label for="sweetInput">Porridge Sweet Line (Scene 2)</label>
+    <input id="sweetInput" type="text" value="Someone here is super sweet, kind, and truly just right!" />
+
+    <label for="msgInput">Birthday Message (Inside the Quilt)</label>
+    <textarea id="msgInput">Wishing you the coziest, happiest birthday filled with laughter, cake, and big warm bear hugs! 🐻🎂💛</textarea>
+
+    <label for="fromInput">From</label>
+    <input id="fromInput" type="text" placeholder="e.g., Mom & Dad" value="With Lots of Love" />
+
+    <label for="wordsInput">Headline Words (Scene 3, separated by |)</label>
+    <input id="wordsInput" type="text" value="WARM|KIND|ONE OF A KIND|JUST RIGHT" />
+
+    <label for="photoInput">Optional Framed Photo URL (https://...)</label>
+    <input id="photoInput" type="url" placeholder="https://example.com/photo.jpg" />
+    <div class="hint">Shows above your message after pulling back the quilt in Scene 4.</div>
+
+    <label for="phoneInput">WhatsApp Number (optional, with country code)</label>
+    <input id="phoneInput" type="tel" placeholder="e.g., 919876543210" />
+
+    <div class="actions">
+      <a class="btn btn-wa" id="waLink" href="#" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
+      <button class="btn btn-copy" id="copyBtn" type="button">📋 Copy Message</button>
+      <a class="btn btn-preview" id="previewLink" href="#" target="_blank" rel="noopener">👁 Preview Card</a>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="preview-box" id="urlBox"></div>
+  </main>
+
+  <script>
+    // Update this once to match your live GitHub Pages URL
+    const CARD_BASE_URL = 'https://skourmail.github.io/deltagamma-cards/just_right_birthday.html';
+
+    const toInput = document.getElementById('toInput');
+    const sweetInput = document.getElementById('sweetInput');
+    const msgInput = document.getElementById('msgInput');
+    const fromInput = document.getElementById('fromInput');
+    const wordsInput = document.getElementById('wordsInput');
+    const photoInput = document.getElementById('photoInput');
+    const phoneInput = document.getElementById('phoneInput');
+    const waLink = document.getElementById('waLink');
+    const previewLink = document.getElementById('previewLink');
+    const copyBtn = document.getElementById('copyBtn');
+    const urlBox = document.getElementById('urlBox');
+    const toast = document.getElementById('toast');
+
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    let fullMessage = '';
+
+    function updateLinks() {
+      const payload = {
+        to: toInput.value.trim(),
+        sweet: sweetInput.value.trim(),
+        msg: msgInput.value.trim(),
+        from: fromInput.value.trim(),
+        words: wordsInput.value.trim() || 'WARM|KIND|ONE OF A KIND|JUST RIGHT',
+        photo: photoInput.value.trim()
+      };
+      const encoded = encodePayload(payload);
+      const cardUrl = `${CARD_BASE_URL}?c=${encoded}`;
+      fullMessage = `Happy Birthday${payload.to ? ', ' + payload.to : ''}! 🐻💛\nKnock on the cottage door for a cozy birthday surprise:\n${cardUrl}`;
+
+      const cleanPhone = phoneInput.value.replace(/\D/g, '');
+      const waBase = cleanPhone ? `https://wa.me/${cleanPhone}` : 'https://wa.me/';
+      waLink.href = `${waBase}?text=${encodeURIComponent(fullMessage)}`;
+      previewLink.href = cardUrl;
+      urlBox.textContent = cardUrl;
+    }
+
+    copyBtn.addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullMessage).then(() => {
+          toast.textContent = 'Message copied!';
+          setTimeout(() => (toast.textContent = ''), 2200);
+        }).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = fullMessage;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast.textContent = 'Message copied!';
+      } catch (e) {
+        toast.textContent = 'Select and copy the link above.';
+      }
+      document.body.removeChild(ta);
+      setTimeout(() => (toast.textContent = ''), 2200);
+    }
+
+    [toInput, sweetInput, msgInput, fromInput, wordsInput, photoInput, phoneInput].forEach((el) => {
+      el.addEventListener('input', updateLinks);
+    });
+    updateLinks();
+  </script>
+</body>
+</html>
