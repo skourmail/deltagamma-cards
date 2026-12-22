@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Santa's Midnight List — A Special Christmas Card</title>
+
+<!-- Open Graph tags for WhatsApp Link Preview -->
+<meta property="og:title" content="Santa's Midnight List — Someone Sent You a Secret!" />
+<meta property="og:description" content="Tap to see if you made the Naughty or Nice list and scratch off your golden Christmas gift!" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://skourmail.github.io/deltagamma-cards/santa-list-preview.jpg" />
+
+<style>
+  :root {
+    --bg-deep: #040914;
+    --bg-navy: #0a1630;
+    --bg-royal: #12264f;
+    --gold-light: #fff1b8;
+    --gold-bright: #f5d061;
+    --gold-mid: #d4af37;
+    --gold-dark: #8c6a1c;
+    --text-cream: #f8f4e8;
+    --text-muted: #b8c6df;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 15%, #163166 0%, #0a1630 48%, #040914 100%);
+    color: var(--text-cream);
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+    overflow: hidden;
+  }
+
+  /* Falling snow / golden stardust */
+  #snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Golden stars confetti overlay for Scene 5 */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 14px 18px;
+  }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 2px;
+  }
+
+  .brand-badge {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    border: 1px solid rgba(245, 208, 97, 0.35);
+    background: rgba(10, 22, 48, 0.72);
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+
+  .sound-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 208, 97, 0.45);
+    background: rgba(10, 22, 48, 0.8);
+    color: var(--gold-bright);
+    font-size: 17px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Stage */
+  .stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(16, 36, 76, 0.55) 0%, rgba(5, 11, 24, 0.86) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 22px;
+    box-shadow:
+      0 18px 48px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 241, 184, 0.25),
+      inset 0 0 36px rgba(212, 175, 55, 0.08);
+    padding: 14px 14px 18px;
+    overflow: hidden;
+  }
+
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 17px;
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    pointer-events: none;
+  }
+
+  .scene {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeIn 0.55s ease forwards;
+  }
+
+  .scene.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Characters SVG container */
+  .characters-wrap {
+    width: 100%;
+    max-width: 410px;
+    height: 270px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+    margin-top: 2px;
+  }
+
+  .characters-wrap svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.65));
+  }
+
+  /* Subtle alive animations (applied to inner <g> so they never override SVG translate) */
+  .float-slow {
+    animation: floatSlow 4s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  .float-elf {
+    animation: floatSlow 3.4s ease-in-out infinite 0.5s;
+    transform-origin: center bottom;
+  }
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .glow-pulse {
+    animation: glowPulse 2.8s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50% { opacity: 0.95; transform: scale(1.06); }
+  }
+
+  /* Dialogue Box */
+  .dialogue-box {
+    width: 100%;
+    background: linear-gradient(145deg, rgba(10, 23, 52, 0.94), rgba(5, 11, 24, 0.96));
+    border: 1.5px solid rgba(212, 175, 55, 0.55);
+    border-radius: 16px;
+    padding: 13px 16px;
+    text-align: center;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    position: relative;
+  }
+
+  .speaker-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-weight: 700;
+    color: var(--bg-deep);
+    background: linear-gradient(135deg, var(--gold-light), var(--gold-mid));
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 7px;
+  }
+
+  .dialogue-text {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.42;
+    color: var(--text-cream);
+  }
+
+  .recipient-highlight {
+    color: var(--gold-bright);
+    font-weight: 700;
+    text-shadow: 0 0 12px rgba(245, 208, 97, 0.35);
+  }
+
+  .sub-note {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  /* Buttons */
+  .actions {
+    width: 100%;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .btn {
+    flex: 1;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-bright) 42%, var(--gold-mid) 100%);
+    color: #161002;
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.38);
+  }
+
+  .btn-navy {
+    background: linear-gradient(135deg, #1b3466 0%, #0d1d40 100%);
+    color: var(--gold-light);
+    border: 1px solid rgba(245, 208, 97, 0.6);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .btn-naughty {
+    background: linear-gradient(135deg, #9d232b 0%, #5c1116 100%);
+    color: #ffe9d6;
+    border: 1px solid rgba(245, 208, 97, 0.55);
+  }
+
+  /* Gift Scene */
+  .gift-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    animation: giftBounce 2.2s ease-in-out infinite;
+  }
+  @keyframes giftBounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-7px) scale(1.03); }
+  }
+
+  /* Scratch Card Scene */
+  .scratch-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    height: 220px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid var(--gold-bright);
+    box-shadow:
+      0 14px 34px rgba(0, 0, 0, 0.7),
+      0 0 28px rgba(212, 175, 55, 0.28);
+    background: radial-gradient(circle at 50% 35%, #193263 0%, #0a1630 68%, #040914 100%);
+    margin: 8px 0;
+  }
+
+  .scratch-underlay {
+    position: absolute;
+    inset: 0;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .scratch-underlay .wish-title {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin-bottom: 8px;
+  }
+
+  .scratch-underlay .wish-body {
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--gold-light);
+    margin: 0 0 10px;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+
+  .scratch-underlay .wish-from {
+    font-size: 13px;
+    color: var(--gold-mid);
+    font-style: italic;
+  }
+
+  #scratch-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .scratch-hint {
+    font-size: 12px;
+    color: var(--gold-bright);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0.04em;
+    margin: 4px 0 0;
+  }
+
+  /* Progress dots */
+  .progress-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(212, 175, 55, 0.28);
+    transition: all 0.25s ease;
+  }
+  .dot.active {
+    width: 22px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold-light), var(--gold-mid));
+  }
+
+  .footer-link {
+    text-align: center;
+    margin-top: 6px;
+    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: rgba(184, 198, 223, 0.72);
+  }
+  .footer-link a {
+    color: var(--gold-bright);
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Global always-visible SVG defs so every scene renders gradients reliably on all browsers -->
+<svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="auraGold" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#f5d061" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#d4af37" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0a1630" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="santaSkin" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#f9d8c2"/>
+      <stop offset="55%" stop-color="#e3ad8c"/>
+      <stop offset="100%" stop-color="#b87b5d"/>
+    </radialGradient>
+    <radialGradient id="elfSkin" cx="45%" cy="36%" r="60%">
+      <stop offset="0%" stop-color="#fce1cc"/>
+      <stop offset="60%" stop-color="#e6b492"/>
+      <stop offset="100%" stop-color="#bd8563"/>
+    </radialGradient>
+    <linearGradient id="velvetRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9e2027"/>
+      <stop offset="48%" stop-color="#76131a"/>
+      <stop offset="100%" stop-color="#3e080c"/>
+    </linearGradient>
+    <linearGradient id="elfTunic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d447d"/>
+      <stop offset="55%" stop-color="#10294e"/>
+      <stop offset="100%" stop-color="#071329"/>
+    </linearGradient>
+    <linearGradient id="furWhite" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffdf7"/>
+      <stop offset="65%" stop-color="#e4dccb"/>
+      <stop offset="100%" stop-color="#b7aa94"/>
+    </linearGradient>
+    <linearGradient id="beardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#efeae0"/>
+      <stop offset="100%" stop-color="#c4baa9"/>
+    </linearGradient>
+    <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff3be"/>
+      <stop offset="45%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#7c5d14"/>
+    </linearGradient>
+    <linearGradient id="parchment" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff5d6"/>
+      <stop offset="100%" stop-color="#d8be82"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<canvas id="snow-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app">
+  <div class="top-bar">
+    <span class="brand-badge">North Pole Ledger</span>
+    <button class="sound-btn" id="soundToggle" aria-label="Toggle Sound">🔊</button>
+  </div>
+
+  <div class="stage">
+    <!-- SCENE 1: Santa asks + Elf replies (Side by Side) -->
+    <section class="scene active" id="scene-1">
+      <div class="characters-wrap">
+        <svg viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg" aria-label="Santa Claus and Elf standing side by side">
+          <!-- Warm background glow -->
+          <circle cx="210" cy="145" r="160" fill="url(#auraGold)" class="glow-pulse"/>
+
+          <!-- SANTA (Left, clear space) -->
+          <g transform="translate(8, 20) scale(0.88)">
+            <g class="float-slow">
+              <path d="M40 262 C42 186, 72 152, 128 152 C184 152, 210 186, 214 262 Z" fill="url(#velvetRed)"/>
+              <path d="M90 165 Q102 210 92 260" stroke="#47090d" stroke-width="5" fill="none" opacity="0.5"/>
+              <path d="M168 168 Q154 212 166 260" stroke="#47090d" stroke-width="5" fill="none" opacity="0.5"/>
+              <path d="M74 154 Q128 176 182 154 L176 172 Q128 192 80 172 Z" fill="url(#furWhite)"/>
+              <rect x="115" y="168" width="26" height="92" rx="8" fill="url(#furWhite)"/>
+              <rect x="52" y="218" width="152" height="18" rx="4" fill="#171412"/>
+              <rect x="112" y="213" width="32" height="28" rx="5" fill="none" stroke="url(#goldMetal)" stroke-width="5"/>
+              <path d="M74 88 C80 34, 152 24, 198 68 C210 80, 218 100, 214 114 C202 104, 188 94, 178 90 Z" fill="url(#velvetRed)"/>
+              <circle cx="215" cy="116" r="13" fill="url(#furWhite)"/>
+              <rect x="68" y="84" width="118" height="24" rx="12" fill="url(#furWhite)"/>
+              <ellipse cx="128" cy="126" rx="41" ry="44" fill="url(#santaSkin)"/>
+              <ellipse cx="102" cy="133" rx="11" ry="7" fill="#d97268" opacity="0.45"/>
+              <ellipse cx="154" cy="133" rx="11" ry="7" fill="#d97268" opacity="0.45"/>
+              <path d="M98 112 Q108 106 118 112" stroke="#f5f1e8" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M138 112 Q148 106 158 112" stroke="#f5f1e8" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <circle cx="109" cy="122" r="4.2" fill="#231b16"/>
+              <circle cx="110.5" cy="120.5" r="1.4" fill="#fff"/>
+              <circle cx="147" cy="122" r="4.2" fill="#231b16"/>
+              <circle cx="148.5" cy="120.5" r="1.4" fill="#fff"/>
+              <circle cx="109" cy="123" r="11" fill="none" stroke="url(#goldMetal)" stroke-width="2.2"/>
+              <circle cx="147" cy="123" r="11" fill="none" stroke="url(#goldMetal)" stroke-width="2.2"/>
+              <path d="M120 123 L136 123" stroke="url(#goldMetal)" stroke-width="2"/>
+              <path d="M84 136 C82 184, 102 214, 128 218 C154 214, 174 184, 172 136 C162 146, 146 154, 128 154 C110 154, 94 146, 84 136 Z" fill="url(#beardGrad)"/>
+              <path d="M128 140 C114 134, 96 140, 92 152 C108 154, 120 150, 128 145 C136 150, 148 154, 164 152 C160 140, 142 134, 128 140 Z" fill="#ffffff"/>
+              <ellipse cx="128" cy="133" rx="9" ry="7.5" fill="#e59a84"/>
+            </g>
+          </g>
+
+          <!-- ELF (Right, side by side with clear gap) -->
+          <g transform="translate(242, 48) scale(0.95)">
+            <g class="float-elf">
+              <path d="M36 212 C38 158, 56 130, 88 130 C120 130, 138 158, 140 212 Z" fill="url(#elfTunic)"/>
+              <path d="M52 134 L88 154 L124 134 L118 148 L88 164 L58 148 Z" fill="url(#goldMetal)"/>
+              <rect x="44" y="176" width="88" height="12" rx="3" fill="#171412"/>
+              <rect x="78" y="173" width="20" height="18" rx="3" fill="none" stroke="url(#goldMetal)" stroke-width="3.5"/>
+              <path d="M52 94 L32 82 L49 110 Z" fill="url(#elfSkin)"/>
+              <path d="M124 94 L144 82 L127 110 Z" fill="url(#elfSkin)"/>
+              <ellipse cx="88" cy="96" rx="34" ry="36" fill="url(#elfSkin)"/>
+              <path d="M54 90 C54 58, 122 58, 122 90 C114 78, 98 76, 88 78 C74 76, 62 80, 54 90 Z" fill="#5e3a24"/>
+              <path d="M50 72 C64 26, 114 20, 148 34 C128 52, 120 62, 124 72 Z" fill="url(#elfTunic)"/>
+              <circle cx="150" cy="35" r="7" fill="url(#goldMetal)"/>
+              <path d="M48 72 Q88 60 128 72 L126 83 Q88 72 50 83 Z" fill="url(#goldMetal)"/>
+              <circle cx="75" cy="96" r="4" fill="#1f2c3f"/>
+              <circle cx="76.2" cy="94.6" r="1.4" fill="#fff"/>
+              <circle cx="101" cy="96" r="4" fill="#1f2c3f"/>
+              <circle cx="102.2" cy="94.6" r="1.4" fill="#fff"/>
+              <ellipse cx="66" cy="105" rx="7" ry="4.5" fill="#e2877c" opacity="0.45"/>
+              <ellipse cx="110" cy="105" rx="7" ry="4.5" fill="#e2877c" opacity="0.45"/>
+              <path d="M77 110 Q88 119 99 110" stroke="#7d4034" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <!-- Golden Scroll -->
+              <g transform="translate(8, 142) rotate(-14)">
+                <rect x="0" y="0" width="44" height="58" rx="4" fill="url(#parchment)" stroke="url(#goldMetal)" stroke-width="2"/>
+                <line x1="8" y1="14" x2="36" y2="14" stroke="#8c6a1c" stroke-width="2"/>
+                <line x1="8" y1="24" x2="34" y2="24" stroke="#8c6a1c" stroke-width="2"/>
+                <line x1="8" y1="34" x2="36" y2="34" stroke="#8c6a1c" stroke-width="2"/>
+                <line x1="8" y1="44" x2="28" y2="44" stroke="#8c6a1c" stroke-width="2"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="dialogue-box">
+        <span class="speaker-tag" id="s1-speaker">Santa Claus</span>
+        <p class="dialogue-text" id="s1-text">“What’s the next name on the list?”</p>
+        <p class="sub-note" id="s1-sub">Tap below to hear the Elf check the golden scroll.</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-gold" id="s1-btn">Next →</button>
+      </div>
+    </section>
+
+    <!-- SCENE 2: Naughty or Nice? -->
+    <section class="scene" id="scene-2">
+      <div class="characters-wrap">
+        <svg viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg" aria-label="Elf waiting for Naughty or Nice choice">
+          <circle cx="210" cy="145" r="155" fill="url(#auraGold)" class="glow-pulse"/>
+          <!-- Santa left watching -->
+          <g transform="translate(8, 22) scale(0.86)" opacity="0.94">
+            <g class="float-slow">
+              <path d="M40 262 C42 186, 72 152, 128 152 C184 152, 210 186, 214 262 Z" fill="url(#velvetRed)"/>
+              <path d="M74 154 Q128 176 182 154 L176 172 Q128 192 80 172 Z" fill="url(#furWhite)"/>
+              <rect x="115" y="168" width="26" height="92" rx="8" fill="url(#furWhite)"/>
+              <rect x="52" y="218" width="152" height="18" rx="4" fill="#171412"/>
+              <rect x="112" y="213" width="32" height="28" rx="5" fill="none" stroke="url(#goldMetal)" stroke-width="5"/>
+              <path d="M74 88 C80 34, 152 24, 198 68 C210 80, 218 100, 214 114 C202 104, 188 94, 178 90 Z" fill="url(#velvetRed)"/>
+              <circle cx="215" cy="116" r="13" fill="url(#furWhite)"/>
+              <rect x="68" y="84" width="118" height="24" rx="12" fill="url(#furWhite)"/>
+              <ellipse cx="128" cy="126" rx="41" ry="44" fill="url(#santaSkin)"/>
+              <circle cx="109" cy="122" r="4" fill="#231b16"/>
+              <circle cx="147" cy="122" r="4" fill="#231b16"/>
+              <circle cx="109" cy="123" r="11" fill="none" stroke="url(#goldMetal)" stroke-width="2.2"/>
+              <circle cx="147" cy="123" r="11" fill="none" stroke="url(#goldMetal)" stroke-width="2.2"/>
+              <path d="M120 123 L136 123" stroke="url(#goldMetal)" stroke-width="2"/>
+              <path d="M84 136 C82 184, 102 214, 128 218 C154 214, 174 184, 172 136 C162 146, 146 154, 128 154 C110 154, 94 146, 84 136 Z" fill="url(#beardGrad)"/>
+              <path d="M128 140 C114 134, 96 140, 92 152 C108 154, 120 150, 128 145 C136 150, 148 154, 164 152 C160 140, 142 134, 128 140 Z" fill="#fff"/>
+              <ellipse cx="128" cy="133" rx="9" ry="7.5" fill="#e59a84"/>
+            </g>
+          </g>
+
+          <!-- Elf right asking -->
+          <g transform="translate(230, 38) scale(1.02)">
+            <g class="float-elf">
+              <path d="M36 212 C38 158, 56 130, 88 130 C120 130, 138 158, 140 212 Z" fill="url(#elfTunic)"/>
+              <path d="M52 134 L88 154 L124 134 L118 148 L88 164 L58 148 Z" fill="url(#goldMetal)"/>
+              <path d="M52 94 L32 82 L49 110 Z" fill="url(#elfSkin)"/>
+              <path d="M124 94 L144 82 L127 110 Z" fill="url(#elfSkin)"/>
+              <ellipse cx="88" cy="96" rx="34" ry="36" fill="url(#elfSkin)"/>
+              <path d="M54 90 C54 58, 122 58, 122 90 C114 78, 98 76, 88 78 C74 76, 62 80, 54 90 Z" fill="#5e3a24"/>
+              <path d="M50 72 C64 26, 114 20, 148 34 C128 52, 120 62, 124 72 Z" fill="url(#elfTunic)"/>
+              <circle cx="150" cy="35" r="7" fill="url(#goldMetal)"/>
+              <path d="M48 72 Q88 60 128 72 L126 83 Q88 72 50 83 Z" fill="url(#goldMetal)"/>
+              <circle cx="75" cy="96" r="4.2" fill="#1f2c3f"/>
+              <circle cx="76.2" cy="94.6" r="1.4" fill="#fff"/>
+              <circle cx="101" cy="96" r="4.2" fill="#1f2c3f"/>
+              <circle cx="102.2" cy="94.6" r="1.4" fill="#fff"/>
+              <path d="M77 111 Q88 119 99 111" stroke="#7d4034" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <text x="10" y="72" font-size="34" font-weight="bold" fill="url(#goldMetal)" font-family="Georgia, serif">?</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="dialogue-box">
+        <span class="speaker-tag">The Elf</span>
+        <p class="dialogue-text">“Naughty or nice, <span class="recipient-highlight" id="s2-name">Friend</span>?”</p>
+        <p class="sub-note">Be honest… Santa is listening!</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-naughty" id="btnNaughty">😈 Naughty</button>
+        <button class="btn btn-gold" id="btnNice">😇 Nice</button>
+      </div>
+    </section>
+
+    <!-- SCENE 3: Santa pondering & revealing secret Naughty/Nice message -->
+    <section class="scene" id="scene-3">
+      <div class="characters-wrap">
+        <svg viewBox="0 0 380 270" xmlns="http://www.w3.org/2000/svg" aria-label="Santa pondering the list">
+          <circle cx="190" cy="140" r="145" fill="url(#auraGold)" class="glow-pulse"/>
+          <g transform="translate(62, 6)">
+            <g class="float-slow">
+              <path d="M40 262 C42 186, 72 152, 128 152 C184 152, 210 186, 214 262 Z" fill="url(#velvetRed)"/>
+              <path d="M74 154 Q128 176 182 154 L176 172 Q128 192 80 172 Z" fill="url(#furWhite)"/>
+              <rect x="115" y="168" width="26" height="92" rx="8" fill="url(#furWhite)"/>
+              <rect x="52" y="218" width="152" height="18" rx="4" fill="#171412"/>
+              <rect x="112" y="213" width="32" height="28" rx="5" fill="none" stroke="url(#goldMetal)" stroke-width="5"/>
+              <path d="M74 88 C80 34, 152 24, 198 68 C210 80, 218 100, 214 114 C202 104, 188 94, 178 90 Z" fill="url(#velvetRed)"/>
+              <circle cx="215" cy="116" r="13" fill="url(#furWhite)"/>
+              <rect x="68" y="84" width="118" height="24" rx="12" fill="url(#furWhite)"/>
+              <ellipse cx="128" cy="126" rx="41" ry="44" fill="url(#santaSkin)"/>
+              <ellipse cx="102" cy="133" rx="11" ry="7" fill="#d97268" opacity="0.45"/>
+              <ellipse cx="154" cy="133" rx="11" ry="7" fill="#d97268" opacity="0.45"/>
+              <path d="M98 113 Q108 110 118 113" stroke="#f5f1e8" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M138 108 Q148 100 158 110" stroke="#f5f1e8" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <circle cx="109" cy="122" r="4.2" fill="#231b16"/>
+              <circle cx="147" cy="122" r="4.2" fill="#231b16"/>
+              <circle cx="109" cy="123" r="11" fill="none" stroke="url(#goldMetal)" stroke-width="2.2"/>
+              <circle cx="147" cy="123" r="11" fill="none" stroke="url(#goldMetal)" stroke-width="2.2"/>
+              <path d="M120 123 L136 123" stroke="url(#goldMetal)" stroke-width="2"/>
+              <path d="M84 136 C82 184, 102 214, 128 218 C154 214, 174 184, 172 136 C162 146, 146 154, 128 154 C110 154, 94 146, 84 136 Z" fill="url(#beardGrad)"/>
+              <path d="M128 140 C114 134, 96 140, 92 152 C108 154, 120 150, 128 145 C136 150, 148 154, 164 152 C160 140, 142 134, 128 140 Z" fill="#fff"/>
+              <ellipse cx="128" cy="133" rx="9" ry="7.5" fill="#e59a84"/>
+              <ellipse cx="152" cy="176" rx="17" ry="12" fill="url(#santaSkin)" transform="rotate(-18 152 176)"/>
+              <ellipse cx="164" cy="190" rx="15" ry="9" fill="url(#furWhite)" transform="rotate(-18 164 190)"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="dialogue-box">
+        <span class="speaker-tag" id="s3-badge">Santa Claus — Secret Verdict</span>
+        <p class="dialogue-text" id="s3-secret-msg">“Hmm… let me check my notes!”</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-gold" id="s3-btn">See Your Gift →</button>
+      </div>
+    </section>
+
+    <!-- SCENE 4: Elf pointing to a gift -->
+    <section class="scene" id="scene-4">
+      <div class="characters-wrap" style="justify-content: space-between; align-items: flex-end; padding: 0 6px;">
+        <svg viewBox="0 0 210 250" width="54%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Elf pointing to the gift">
+          <g transform="translate(8, 28)">
+            <g class="float-elf">
+              <path d="M36 212 C38 158, 56 130, 88 130 C120 130, 138 158, 140 212 Z" fill="url(#elfTunic)"/>
+              <path d="M52 134 L88 154 L124 134 L118 148 L88 164 L58 148 Z" fill="url(#goldMetal)"/>
+              <path d="M52 94 L32 82 L49 110 Z" fill="url(#elfSkin)"/>
+              <path d="M124 94 L144 82 L127 110 Z" fill="url(#elfSkin)"/>
+              <ellipse cx="88" cy="96" rx="34" ry="36" fill="url(#elfSkin)"/>
+              <path d="M54 90 C54 58, 122 58, 122 90 C114 78, 98 76, 88 78 C74 76, 62 80, 54 90 Z" fill="#5e3a24"/>
+              <path d="M50 72 C64 26, 114 20, 148 34 C128 52, 120 62, 124 72 Z" fill="url(#elfTunic)"/>
+              <circle cx="150" cy="35" r="7" fill="url(#goldMetal)"/>
+              <path d="M48 72 Q88 60 128 72 L126 83 Q88 72 50 83 Z" fill="url(#goldMetal)"/>
+              <circle cx="77" cy="96" r="4" fill="#1f2c3f"/>
+              <circle cx="103" cy="96" r="4" fill="#1f2c3f"/>
+              <path d="M77 110 Q88 120 100 110" stroke="#7d4034" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <!-- Pointing Arm -->
+              <path d="M124 148 L174 162" stroke="url(#elfTunic)" stroke-width="22" stroke-linecap="round"/>
+              <circle cx="176" cy="162" r="9" fill="url(#elfSkin)"/>
+              <line x1="178" y1="162" x2="192" y2="162" stroke="url(#elfSkin)" stroke-width="5" stroke-linecap="round"/>
+            </g>
+          </g>
+        </svg>
+
+        <button class="gift-btn" id="openGiftBtn" aria-label="Open your Christmas gift" style="width: 44%; margin-bottom: 16px;">
+          <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="90" cy="95" r="80" fill="url(#auraGold)" class="glow-pulse"/>
+            <rect x="26" y="72" width="128" height="90" rx="10" fill="url(#elfTunic)" stroke="url(#goldMetal)" stroke-width="4"/>
+            <rect x="78" y="72" width="24" height="90" fill="url(#goldMetal)"/>
+            <rect x="18" y="48" width="144" height="30" rx="7" fill="#173566" stroke="url(#goldMetal)" stroke-width="4"/>
+            <rect x="78" y="48" width="24" height="30" fill="url(#goldMetal)"/>
+            <path d="M90 48 C62 12, 30 34, 62 48 Z" fill="url(#goldMetal)"/>
+            <path d="M90 48 C118 12, 150 34, 118 48 Z" fill="url(#goldMetal)"/>
+            <circle cx="90" cy="48" r="9" fill="#fff1b8"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialogue-box">
+        <span class="speaker-tag">The Elf</span>
+        <p class="dialogue-text">“I slipped a golden gift beside the tree just for you!”</p>
+        <p class="sub-note">Tap the gift box to unwrap your golden scratch card.</p>
+      </div>
+    </section>
+
+    <!-- SCENE 5: Golden Scratch Card Reveal -->
+    <section class="scene" id="scene-5">
+      <div style="text-align: center; margin-top: 2px;">
+        <span class="speaker-tag">Golden Christmas Wish</span>
+        <h2 style="margin: 6px 0 2px; font-size: 20px; color: var(--gold-light);">Scratch to Reveal</h2>
+      </div>
+
+      <div class="scratch-wrap">
+        <div class="scratch-underlay">
+          <div class="wish-title">✦ Merry Christmas ✦</div>
+          <p class="wish-body" id="finalWishText">Wishing you warmth, laughter, and magic this Christmas!</p>
+          <div class="wish-from" id="finalFromText">— With love from Santa &amp; Friends</div>
+        </div>
+        <canvas id="scratch-canvas" width="340" height="220"></canvas>
+      </div>
+
+      <p class="scratch-hint" id="scratchStatus">Rub your finger over the gold foil above ✨</p>
+
+      <div class="actions">
+        <button class="btn btn-navy" id="revealAllBtn">Reveal Instantly</button>
+        <button class="btn btn-gold" id="replayBtn">Replay Card</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="progress-dots" id="dots">
+    <span class="dot active"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+  </div>
+
+  <div class="footer-link">
+    Made with <a href="https://payhip.com/DeltaGamma/" target="_blank" rel="noopener">DeltaGamma Cards</a>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 1. UTF-8 safe Base64 Decoder
+  function decodePayload() {
+    const params = new URLSearchParams(window.location.search);
+    const c = params.get("c");
+    const defaults = {
+      to: "Dear Friend",
+      from: "Your Secret Santa",
+      naughtyMsg: "A little mischief keeps life exciting! Even with those cheeky moments, you still earned a place in Santa's good books.",
+      niceMsg: "Santa noticed your kindness and warmth all year long. You've truly earned every sparkle of Christmas magic!",
+      wish: "May your holidays glow with peace, laughter, and unforgettable moments with the people you love most. Merry Christmas!"
+    };
+    if (!c) return defaults;
+    try {
+      const bin = atob(c.replace(/-/g, "+").replace(/_/g, "/"));
+      const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      const json = new TextDecoder().decode(bytes);
+      const data = JSON.parse(json);
+      return {
+        to: data.to || defaults.to,
+        from: data.from || defaults.from,
+        naughtyMsg: data.naughtyMsg || defaults.naughtyMsg,
+        niceMsg: data.niceMsg || defaults.niceMsg,
+        wish: data.wish || defaults.wish
+      };
+    } catch (e) {
+      return defaults;
+    }
+  }
+
+  const cardData = decodePayload();
+  document.getElementById("s2-name").textContent = cardData.to;
+  document.getElementById("finalWishText").textContent = cardData.wish;
+  document.getElementById("finalFromText").textContent = "— " + cardData.from;
+
+  // 2. Web Audio API Chimes + Low-Volume Christmas Background Music Loop
+  let soundOn = true;
+  let audioCtx = null;
+  let musicStarted = false;
+  let musicTimer = null;
+
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playChime(freq, duration, type, vol) {
+    if (!soundOn) return;
+    try {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol || 0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function playSparkleChord() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      setTimeout(() => playChime(f, 0.55, "triangle", 0.065), i * 75);
+    });
+  }
+
+  const xmasMelody = [
+    [392, 0.45], [523.25, 0.45], [523.25, 0.25], [587.33, 0.25], [523.25, 0.25], [493.88, 0.25],
+    [440, 0.45], [440, 0.45], [440, 0.45], [587.33, 0.45], [587.33, 0.25], [659.25, 0.25],
+    [587.33, 0.25], [523.25, 0.25], [493.88, 0.45], [392, 0.45], [392, 0.45], [659.25, 0.45],
+    [659.25, 0.25], [698.46, 0.25], [659.25, 0.25], [587.33, 0.25], [523.25, 0.45], [440, 0.45],
+    [392, 0.25], [392, 0.25], [440, 0.45], [587.33, 0.45], [493.88, 0.45], [523.25, 0.9]
+  ];
+  let noteIdx = 0;
+
+  function scheduleNextNote() {
+    if (!soundOn) {
+      musicTimer = setTimeout(scheduleNextNote, 400);
+      return;
+    }
+    const [freq, dur] = xmasMelody[noteIdx];
+    playChime(freq, dur * 1.15, "sine", 0.022);
+    noteIdx = (noteIdx + 1) % xmasMelody.length;
+    musicTimer = setTimeout(scheduleNextNote, dur * 1000);
+  }
+
+  function startBgMusicOnce() {
+    if (musicStarted) return;
+    musicStarted = true;
+    ensureAudio();
+    scheduleNextNote();
+  }
+
+  document.addEventListener("pointerdown", startBgMusicOnce, { once: true });
+
+  document.getElementById("soundToggle").addEventListener("click", function(e) {
+    e.stopPropagation();
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "🔊" : "🔇";
+    if (soundOn && !musicStarted) startBgMusicOnce();
+  });
+
+  // 3. Snow / Stardust background
+  const snowCanvas = document.getElementById("snow-canvas");
+  const sCtx = snowCanvas.getContext("2d");
+  const confCanvas = document.getElementById("confetti-canvas");
+  const cCtx = confCanvas.getContext("2d");
+  let flakes = [];
+  let stars = [];
+  let confettiRunning = false;
+
+  function resizeCanvases() {
+    snowCanvas.width = window.innerWidth;
+    snowCanvas.height = window.innerHeight;
+    confCanvas.width = window.innerWidth;
+    confCanvas.height = window.innerHeight;
+  }
+  resizeCanvases();
+  window.addEventListener("resize", resizeCanvases);
+
+  for (let i = 0; i < 42; i++) {
+    flakes.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 2.2 + 0.8,
+      speed: Math.random() * 0.7 + 0.25,
+      gold: Math.random() > 0.58
+    });
+  }
+
+  function drawSnow() {
+    sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    flakes.forEach(f => {
+      f.y += f.speed;
+      f.x += Math.sin(f.y * 0.01) * 0.3;
+      if (f.y > snowCanvas.height + 5) {
+        f.y = -5;
+        f.x = Math.random() * snowCanvas.width;
+      }
+      sCtx.beginPath();
+      sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      sCtx.fillStyle = f.gold ? "rgba(245,208,97,0.6)" : "rgba(255,250,240,0.48)";
+      sCtx.fill();
+    });
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+
+  function drawStarShape(ctx, cx, cy, spikes, outerR, innerR, rot, color, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    let step = Math.PI / spikes;
+    for (let i = 0; i < 2 * spikes; i++) {
+      let r = i % 2 === 0 ? outerR : innerR;
+      let a = i * step;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function launchGoldenStars() {
+    const palette = ["#fff4be", "#f5d061", "#d4af37", "#ffe484", "#fffae0"];
+    for (let i = 0; i < 55; i++) {
+      stars.push({
+        x: Math.random() * confCanvas.width,
+        y: -20 - Math.random() * confCanvas.height * 0.5,
+        vy: Math.random() * 2.4 + 1.4,
+        vx: (Math.random() - 0.5) * 1.4,
+        size: Math.random() * 8 + 5,
+        spikes: Math.random() > 0.45 ? 5 : 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.08,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        alpha: Math.random() * 0.35 + 0.65
+      });
+    }
+    if (!confettiRunning) {
+      confettiRunning = true;
+      animateConfetti();
+    }
+  }
+
+  function animateConfetti() {
+    cCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    stars = stars.filter(s => s.y < confCanvas.height + 40);
+    stars.forEach(s => {
+      s.x += s.vx;
+      s.y += s.vy;
+      s.rot += s.vRot;
+      drawStarShape(cCtx, s.x, s.y, s.spikes, s.size, s.size * 0.42, s.rot, s.color, s.alpha);
+    });
+    if (stars.length > 0) {
+      requestAnimationFrame(animateConfetti);
+    } else {
+      confettiRunning = false;
+    }
+  }
+
+  // 4. Scene navigation
+  function showScene(num) {
+    document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+    document.getElementById("scene-" + num).classList.add("active");
+    document.querySelectorAll("#dots .dot").forEach((d, idx) => {
+      d.classList.toggle("active", idx === num - 1);
+    });
+    if (num === 5) initScratchCard();
+  }
+
+  let s1Step = 0;
+  document.getElementById("s1-btn").addEventListener("click", () => {
+    playChime(587.33, 0.3, "triangle", 0.06);
+    if (s1Step === 0) {
+      s1Step = 1;
+      document.getElementById("s1-speaker").textContent = "The Elf";
+      document.getElementById("s1-text").innerHTML = '“Next on the list is… <span class="recipient-highlight">' + escapeHtml(cardData.to) + '</span>!”';
+      document.getElementById("s1-sub").textContent = "Tap Next to find out which list they're on.";
+    } else {
+      showScene(2);
+    }
+  });
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  document.getElementById("btnNaughty").addEventListener("click", () => {
+    playChime(293.66, 0.4, "triangle", 0.06);
+    document.getElementById("s3-badge").textContent = "Santa Claus — Naughty Verdict";
+    document.getElementById("s3-secret-msg").textContent = "“" + cardData.naughtyMsg + "”";
+    showScene(3);
+  });
+
+  document.getElementById("btnNice").addEventListener("click", () => {
+    playSparkleChord();
+    document.getElementById("s3-badge").textContent = "Santa Claus — Nice Verdict";
+    document.getElementById("s3-secret-msg").textContent = "“" + cardData.niceMsg + "”";
+    showScene(3);
+  });
+
+  document.getElementById("s3-btn").addEventListener("click", () => {
+    playChime(659.25, 0.35, "triangle", 0.06);
+    showScene(4);
+  });
+
+  document.getElementById("openGiftBtn").addEventListener("click", () => {
+    playSparkleChord();
+    showScene(5);
+  });
+
+  // 5. Golden Scratch Card
+  const scCanvas = document.getElementById("scratch-canvas");
+  const scCtx = scCanvas.getContext("2d");
+  let isDrawing = false;
+  let revealed = false;
+
+  function initScratchCard() {
+    revealed = false;
+    scCanvas.style.opacity = "1";
+    scCanvas.style.pointerEvents = "auto";
+    document.getElementById("scratchStatus").textContent = "Rub your finger over the gold foil above ✨";
+
+    const w = scCanvas.width;
+    const h = scCanvas.height;
+    scCtx.globalCompositeOperation = "source-over";
+    const grad = scCtx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#fff0ad");
+    grad.addColorStop(0.28, "#d4af37");
+    grad.addColorStop(0.58, "#f7dc7a");
+    grad.addColorStop(1, "#9a741b");
+    scCtx.fillStyle = grad;
+    scCtx.fillRect(0, 0, w, h);
+
+    scCtx.fillStyle = "rgba(255,255,255,0.18)";
+    for (let i = -h; i < w + h; i += 28) {
+      scCtx.beginPath();
+      scCtx.moveTo(i, 0);
+      scCtx.lineTo(i + 10, 0);
+      scCtx.lineTo(i - 50, h);
+      scCtx.lineTo(i - 60, h);
+      scCtx.closePath();
+      scCtx.fill();
+    }
+
+    scCtx.fillStyle = "#3a2904";
+    scCtx.font = "bold 20px Georgia, serif";
+    scCtx.textAlign = "center";
+    scCtx.fillText("✦ Scratch Here ✦", w / 2, h / 2 - 4);
+    scCtx.font = "13px -apple-system, sans-serif";
+    scCtx.fillText("Your Christmas Wish Awaits", w / 2, h / 2 + 20);
+  }
+
+  function getPos(e) {
+    const rect = scCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (scCanvas.width / rect.width),
+      y: (clientY - rect.top) * (scCanvas.height / rect.height)
+    };
+  }
+
+  function scratch(e) {
+    if (!isDrawing || revealed) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    scCtx.globalCompositeOperation = "destination-out";
+    scCtx.beginPath();
+    scCtx.arc(pos.x, pos.y, 26, 0, Math.PI * 2);
+    scCtx.fill();
+    checkRevealPercent();
+  }
+
+  function checkRevealPercent() {
+    const pixels = scCtx.getImageData(0, 0, scCanvas.width, scCanvas.height).data;
+    let cleared = 0;
+    const total = pixels.length / 4;
+    for (let i = 3; i < pixels.length; i += 16) {
+      if (pixels[i] < 128) cleared++;
+    }
+    if (cleared / (total / 4) > 0.45) {
+      revealAll();
+    }
+  }
+
+  function revealAll() {
+    if (revealed) return;
+    revealed = true;
+    playSparkleChord();
+    launchGoldenStars();
+    scCanvas.style.transition = "opacity 0.55s ease";
+    scCanvas.style.opacity = "0";
+    scCanvas.style.pointerEvents = "none";
+    document.getElementById("scratchStatus").textContent = "Merry Christmas from the North Pole! 🎄";
+  }
+
+  scCanvas.addEventListener("mousedown", e => { isDrawing = true; scratch(e); });
+  scCanvas.addEventListener("mousemove", scratch);
+  window.addEventListener("mouseup", () => { isDrawing = false; });
+  scCanvas.addEventListener("touchstart", e => { isDrawing = true; scratch(e); }, { passive: false });
+  scCanvas.addEventListener("touchmove", scratch, { passive: false });
+  window.addEventListener("touchend", () => { isDrawing = false; });
+
+  document.getElementById("revealAllBtn").addEventListener("click", revealAll);
+  document.getElementById("replayBtn").addEventListener("click", () => {
+    s1Step = 0;
+    document.getElementById("s1-speaker").textContent = "Santa Claus";
+    document.getElementById("s1-text").textContent = "“What’s the next name on the list?”";
+    document.getElementById("s1-sub").textContent = "Tap below to hear the Elf check the golden scroll.";
+    showScene(1);
+  });
+})();
+</script>
+</body>
+</html>

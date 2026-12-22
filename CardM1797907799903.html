@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Santa's Midnight List — Card Maker</title>
+<style>
+  :root {
+    --bg-deep: #040914;
+    --bg-card: #0b1834;
+    --gold-light: #fff1b8;
+    --gold-bright: #f5d061;
+    --gold-mid: #d4af37;
+    --text: #f8f4e8;
+    --muted: #b6c5df;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 14px 40px;
+    background: radial-gradient(circle at top, #152e61 0%, #0a1630 50%, #040914 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 500px;
+    margin: 0 auto;
+    background: rgba(11, 24, 52, 0.94);
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
+    border-radius: 20px;
+    padding: 22px 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-family: Georgia, serif;
+    font-size: 24px;
+    color: var(--gold-light);
+    text-align: center;
+  }
+  .subtitle {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin: 14px 0 6px;
+  }
+  input, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.38);
+    background: #060e21;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 0 3px rgba(245, 208, 97, 0.16);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-wa {
+    background: linear-gradient(135deg, #2ee370, #16a34a);
+    color: #052010;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold-bright), var(--gold-mid));
+    color: #161002;
+  }
+  .btn-navy {
+    background: #142a54;
+    color: var(--gold-light);
+    border: 1px solid rgba(245, 208, 97, 0.5);
+  }
+  .toast {
+    text-align: center;
+    font-size: 13px;
+    color: #6ee7b7;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+  .hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Santa’s Midnight List</h1>
+    <p class="subtitle">Personalize the secret Naughty/Nice verdicts &amp; golden scratch-card wish.</p>
+
+    <label for="toName">Recipient's Name</label>
+    <input id="toName" type="text" placeholder="e.g., Maya" value="Maya" />
+
+    <label for="fromName">Your Name (Sender)</label>
+    <input id="fromName" type="text" placeholder="e.g., Aunt Priya" value="Your Secret Santa" />
+
+    <label for="naughtyMsg">Secret Message if they tap “Naughty”</label>
+    <textarea id="naughtyMsg">A little mischief keeps life exciting! Even with those cheeky moments, you still earned a place in Santa's good books.</textarea>
+
+    <label for="niceMsg">Secret Message if they tap “Nice”</label>
+    <textarea id="niceMsg">Santa noticed your kindness and warmth all year long. You've truly earned every sparkle of Christmas magic!</textarea>
+
+    <label for="wishMsg">Golden Scratch-Card Wish</label>
+    <textarea id="wishMsg">May your holidays glow with peace, laughter, and unforgettable moments with the people you love most. Merry Christmas! 🎄✨</textarea>
+
+    <div class="btn-stack">
+      <a class="btn btn-wa" id="waLink" href="#" target="_blank" rel="noopener">Send via WhatsApp</a>
+      <button class="btn btn-gold" id="copyBtn" type="button">Copy Message &amp; Link</button>
+      <a class="btn btn-navy" id="previewLink" href="#" target="_blank" rel="noopener">Preview Card</a>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+<script>
+(function() {
+  // Pre-configured live GitHub Pages URL for your card
+  const CARD_BASE_URL = "https://skourmail.github.io/deltagamma-cards/santa_list_card.html";
+
+  const inputs = ["toName", "fromName", "naughtyMsg", "niceMsg", "wishMsg"].map(id => document.getElementById(id));
+  const waLink = document.getElementById("waLink");
+  const previewLink = document.getElementById("previewLink");
+  const copyBtn = document.getElementById("copyBtn");
+  const toast = document.getElementById("toast");
+
+  function encodePayload(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function buildShare() {
+    const data = {
+      to: inputs[0].value.trim() || "Friend",
+      from: inputs[1].value.trim() || "Secret Santa",
+      naughtyMsg: inputs[2].value.trim(),
+      niceMsg: inputs[3].value.trim(),
+      wish: inputs[4].value.trim()
+    };
+    const token = encodePayload(data);
+    const cardUrl = CARD_BASE_URL + "?c=" + token;
+    const message = "🎄 " + data.to + ", Santa just checked his Midnight List for you!\nTap to see if you're Naughty or Nice and scratch off your golden gift:\n" + cardUrl;
+
+    waLink.href = "https://wa.me/?text=" + encodeURIComponent(message);
+    previewLink.href = cardUrl;
+    return message;
+  }
+
+  inputs.forEach(el => el.addEventListener("input", buildShare));
+  buildShare();
+
+  copyBtn.addEventListener("click", () => {
+    const text = buildShare();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        toast.textContent = "Copied! Ready to paste into WhatsApp.";
+        setTimeout(() => toast.textContent = "", 2800);
+      }).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+      toast.textContent = "Copied! Ready to paste into WhatsApp.";
+    } catch (e) {
+      toast.textContent = "Could not auto-copy. Use Send via WhatsApp above.";
+    }
+    document.body.removeChild(ta);
+    setTimeout(() => toast.textContent = "", 2800);
+  }
+})();
+</script>
+</body>
+</html>
