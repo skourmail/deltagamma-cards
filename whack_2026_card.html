@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Whack Away 2026 — Start 2027 Fresh!</title>
+
+<!-- Open Graph tags for WhatsApp Link Preview -->
+<meta property="og:title" content="Whack Away 2026 & Start 2027 Fresh! 🎉" />
+<meta property="og:description" content="Tap to whack away last year's annoyances and unlock your celebratory 2027 note!" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://skourmail.github.io/deltagamma-cards/whack-2026-preview.jpg" />
+
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --gold: #d4af37;
+    --gold-light: #fef08a;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  /* Custom Hammer Cursor for desktop */
+  .board-wrap {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg transform='rotate(-28 18 18)'%3E%3Crect x='15' y='14' width='6' height='19' rx='2.5' fill='%23b45309' stroke='%23451a03' stroke-width='1.5'/%3E%3Crect x='6' y='5' width='24' height='11' rx='3.5' fill='%23ef4444' stroke='%23450a0a' stroke-width='1.5'/%3E%3Crect x='6' y='5' width='4' height='11' rx='1.5' fill='%23fde047'/%3E%3Crect x='26' y='5' width='4' height='11' rx='1.5' fill='%23fde047'/%3E%3C/g%3E%3C/svg%3E") 8 8, pointer;
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Tap Hammer Swing Overlay (works on mobile touch too!) */
+  .tap-hammer {
+    position: fixed;
+    width: 56px;
+    height: 56px;
+    pointer-events: none;
+    z-index: 30;
+    transform-origin: 75% 80%;
+    animation: hammerSwing 0.28s ease-out forwards;
+  }
+  @keyframes hammerSwing {
+    0% { opacity: 1; transform: translate(-45%, -65%) rotate(22deg) scale(1); }
+    45% { opacity: 1; transform: translate(-45%, -55%) rotate(-46deg) scale(1.08); }
+    100% { opacity: 0; transform: translate(-45%, -55%) rotate(-32deg) scale(0.9); }
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 14px 14px;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+  }
+
+  .brand-pill {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #4f46e5;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .sound-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 17px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 14px 14px 16px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+
+  .scene {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeIn 0.4s ease forwards;
+  }
+  .scene.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .header-block {
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .header-block h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .header-block p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .recipient-chip {
+    color: #4f46e5;
+    font-weight: 700;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #6366f1, #ec4899, #f59e0b, #10b981);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  /* Whack-a-Mole Grid */
+  .board {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 4px 0 10px;
+  }
+
+  .hole-cell {
+    position: relative;
+    height: 124px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+
+  .hole-pit {
+    position: absolute;
+    bottom: 6px;
+    width: 82%;
+    height: 24px;
+    background: radial-gradient(ellipse at center, #0f172a 0%, #334155 72%, #64748b 100%);
+    border-radius: 50%;
+    box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.65);
+    z-index: 1;
+  }
+
+  /* Front rim of hole so peg emerges cleanly out of the pit */
+  .hole-rim-front {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 16px;
+    background: #f8fafc;
+    border-top: 2px solid #cbd5e1;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .stressor-btn {
+    position: relative;
+    z-index: 2;
+    border: none;
+    background: none;
+    cursor: inherit;
+    padding: 0;
+    width: 94%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    transform: translateY(112%);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s ease;
+    margin-bottom: 12px;
+  }
+
+  .stressor-btn.up {
+    transform: translateY(0%);
+  }
+
+  .stressor-btn.whacked {
+    transform: translateY(112%) scale(0.82) !important;
+    transition: transform 0.14s ease-in, opacity 0.14s ease-in;
+  }
+
+  /* Cylindrical peg with hemispherical dome top */
+  .cylinder-peg {
+    position: relative;
+    width: 66px;
+    height: 78px;
+    border-radius: 999px 999px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      inset -8px 0 14px rgba(15, 23, 42, 0.16),
+      inset 6px 4px 10px rgba(255, 255, 255, 0.65),
+      0 6px 14px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+  }
+
+  /* Specular dome highlight */
+  .cylinder-peg::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 11px;
+    width: 22px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    transform: rotate(-22deg);
+    pointer-events: none;
+  }
+
+  .peg-emoji {
+    font-size: 28px;
+    line-height: 1;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+  }
+
+  .peg-label {
+    margin-top: 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 2px 5px;
+    border-radius: 6px;
+    max-width: 90%;
+    text-align: center;
+    line-height: 1.15;
+    position: relative;
+    z-index: 2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pow-burst {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #b45309;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    padding: 2px 7px;
+    border-radius: 999px;
+    opacity: 0;
+    transform: scale(0.5);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .pow-burst.show {
+    animation: powPop 0.5s ease forwards;
+  }
+  @keyframes powPop {
+    0% { opacity: 1; transform: scale(0.6) rotate(-8deg); }
+    50% { opacity: 1; transform: scale(1.15) rotate(6deg); }
+    100% { opacity: 0; transform: scale(1.25) translateY(-10px); }
+  }
+
+  /* Dynamic Stressor Checklist Box */
+  .checklist-box {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .checklist-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 7px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .checklist-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .stressor-chip {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    padding: 4px 10px;
+    border-radius: 999px;
+    transition: all 0.25s ease;
+  }
+  .stressor-chip.cleared {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    text-decoration-color: #ef4444;
+    color: #94a3b8;
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+  }
+
+  /* Finale Scene */
+  .finale-card {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px 16px;
+    background: radial-gradient(circle at 50% 0%, #fef9c3 0%, #ffffff 55%);
+    border: 2px solid #f5d061;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(212, 175, 55, 0.18);
+  }
+  .year-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #854d0e;
+    background: #fef08a;
+    border: 1px solid #facc15;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .finale-card h2 {
+    margin: 0 0 10px;
+    font-size: 28px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+  .finale-message {
+    font-size: 16.5px;
+    line-height: 1.55;
+    color: #334155;
+    margin: 0 0 16px;
+    max-width: 340px;
+  }
+  .finale-from {
+    font-size: 14px;
+    font-weight: 700;
+    color: #b45309;
+    margin-bottom: 18px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-gold {
+    background: linear-gradient(135deg, #fde047, #d4af37);
+    color: #422006;
+    box-shadow: 0 6px 18px rgba(212, 175, 55, 0.35);
+  }
+
+  .footer-link {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .footer-link a {
+    color: #4f46e5;
+    text-decoration: none;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app">
+  <div class="top-bar">
+    <span class="brand-pill">Clean Slate 2027</span>
+    <button class="sound-btn" id="soundToggle" aria-label="Toggle Sound">🔊</button>
+  </div>
+
+  <div class="stage">
+    <!-- SCENE 1: Whack-a-Stressor Game -->
+    <section class="scene active" id="scene-game">
+      <div class="header-block">
+        <h1>Whack Away 2026, <span class="recipient-chip" id="recName">Friend</span>!</h1>
+        <p>Hit each stressor at least once as it pops up to clear 2026.</p>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="board-wrap" id="boardWrap">
+        <div class="board" id="board"></div>
+      </div>
+
+      <div class="checklist-box">
+        <div class="checklist-title">
+          <span>2026 Annoyances to Clear</span>
+          <span id="counterText">0 / 4</span>
+        </div>
+        <div class="checklist-items" id="checklistItems"></div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: Clean Slate 2027 Finale -->
+    <section class="scene" id="scene-finale">
+      <div class="finale-card">
+        <span class="year-badge">✦ Clean Slate Unlocked ✦</span>
+        <h2>Happy New Year 2027!</h2>
+        <p class="finale-message" id="finaleMsg">
+          You cleared away all the clutter of 2026! Wishing you a fresh, joyful, and stress-free 2027 filled with bright moments and big wins.
+        </p>
+        <div class="finale-from" id="finaleFrom">— Your Friend</div>
+        <button class="btn btn-gold" id="replayBtn" type="button">Whack Again 🔄</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer-link">
+    Made with <a href="https://payhip.com/DeltaGamma/" target="_blank" rel="noopener">DeltaGamma Cards</a>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 1. UTF-8 safe Base64 Decoder
+  function decodePayload() {
+    const params = new URLSearchParams(window.location.search);
+    const c = params.get("c");
+    const defaults = {
+      to: "Friend",
+      from: "With Love",
+      stressors: ["Monday Meetings", "Traffic", "Low Battery", "Unread Emails"],
+      wish: "You cleared away all the clutter of 2026! Wishing you a fresh, joyful, and stress-free 2027 filled with bright moments and big wins."
+    };
+    if (!c) return defaults;
+    try {
+      const bin = atob(c.replace(/-/g, "+").replace(/_/g, "/"));
+      const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      const data = JSON.parse(new TextDecoder().decode(bytes));
+      const list = Array.isArray(data.stressors) && data.stressors.length > 0
+        ? data.stressors.slice(0, 6)
+        : defaults.stressors;
+      return {
+        to: data.to || defaults.to,
+        from: data.from || defaults.from,
+        stressors: list,
+        wish: data.wish || defaults.wish
+      };
+    } catch (e) {
+      return defaults;
+    }
+  }
+
+  const cardData = decodePayload();
+  document.getElementById("recName").textContent = cardData.to;
+  document.getElementById("finaleMsg").textContent = cardData.wish;
+  document.getElementById("finaleFrom").textContent = "— " + cardData.from;
+
+  const visualMap = [
+    { match: /meeting|zoom|call|work/i, icon: "📅", grad: "linear-gradient(180deg, #a5b4fc 0%, #6366f1 100%)" },
+    { match: /traffic|commute|jam|drive/i, icon: "🚗", grad: "linear-gradient(180deg, #fca5a5 0%, #ef4444 100%)" },
+    { match: /battery|charger|phone/i, icon: "🪫", grad: "linear-gradient(180deg, #fde047 0%, #f59e0b 100%)" },
+    { match: /email|inbox|spam|unread/i, icon: "📧", grad: "linear-gradient(180deg, #93c5fd 0%, #3b82f6 100%)" },
+    { match: /alarm|monday|morning|sleep/i, icon: "⏰", grad: "linear-gradient(180deg, #f9a8d4 0%, #ec4899 100%)" },
+    { match: /bill|tax|expense|money/i, icon: "💸", grad: "linear-gradient(180deg, #86efac 0%, #10b981 100%)" },
+    { match: /wifi|lag|buffering|internet/i, icon: "📶", grad: "linear-gradient(180deg, #d8b4fe 0%, #9333ea 100%)" },
+    { match: /rain|weather|heat|cold/i, icon: "🌧️", grad: "linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%)" },
+    { match: /laundry|chore|dishes|clean/i, icon: "🧺", grad: "linear-gradient(180deg, #fdba74 0%, #f97316 100%)" }
+  ];
+  const fallbackGrads = [
+    "linear-gradient(180deg, #fda4af 0%, #e11d48 100%)",
+    "linear-gradient(180deg, #a5b4fc 0%, #4f46e5 100%)",
+    "linear-gradient(180deg, #fde047 0%, #d97706 100%)",
+    "linear-gradient(180deg, #6ee7b7 0%, #059669 100%)"
+  ];
+  const fallbackIcons = ["😤", "🌀", "⚡", "📌", "🔔", "🤯"];
+
+  function getVisual(label, idx) {
+    const found = visualMap.find(v => v.match.test(label));
+    if (found) return found;
+    return {
+      icon: fallbackIcons[idx % fallbackIcons.length],
+      grad: fallbackGrads[idx % fallbackGrads.length]
+    };
+  }
+
+  // 2. Swinging Hammer visual on tap/click
+  const hammerSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="56" height="56"><rect x="20" y="18" width="7" height="24" rx="3" fill="#b45309" stroke="#451a03" stroke-width="2"/><rect x="8" y="6" width="32" height="14" rx="4.5" fill="#ef4444" stroke="#450a0a" stroke-width="2"/><rect x="8" y="6" width="6" height="14" rx="2" fill="#fde047"/><rect x="34" y="6" width="6" height="14" rx="2" fill="#fde047"/></svg>`;
+
+  function spawnHammerSwing(x, y) {
+    const el = document.createElement("div");
+    el.className = "tap-hammer";
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.innerHTML = hammerSvg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 300);
+  }
+
+  document.getElementById("boardWrap").addEventListener("pointerdown", e => {
+    spawnHammerSwing(e.clientX, e.clientY);
+  });
+
+  // 3. Upbeat Low-Volume Background Music + Sound FX
+  let soundOn = true;
+  let audioCtx = null;
+  let musicStarted = false;
+
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playTone(freq, dur, type, vol) {
+    if (!soundOn) return;
+    try {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol || 0.03, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function playWhackSound() {
+    playTone(380, 0.07, "square", 0.05);
+    setTimeout(() => playTone(660, 0.14, "triangle", 0.07), 50);
+  }
+
+  function playCelebrationChord() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      setTimeout(() => playTone(f, 0.55, "triangle", 0.06), i * 80);
+    });
+  }
+
+  const upbeatNotes = [
+    [523.25, 0.22], [659.25, 0.22], [783.99, 0.22], [659.25, 0.22],
+    [587.33, 0.22], [739.99, 0.22], [880.00, 0.22], [783.99, 0.22],
+    [659.25, 0.22], [523.25, 0.22], [587.33, 0.22], [493.88, 0.22],
+    [523.25, 0.44], [783.99, 0.44]
+  ];
+  let nIdx = 0;
+  function loopMusic() {
+    if (soundOn) {
+      const [freq, dur] = upbeatNotes[nIdx];
+      playTone(freq, dur * 0.9, "sine", 0.018);
+      nIdx = (nIdx + 1) % upbeatNotes.length;
+    }
+    setTimeout(loopMusic, 240);
+  }
+  function startMusicOnce() {
+    if (musicStarted) return;
+    musicStarted = true;
+    ensureAudio();
+    loopMusic();
+  }
+  document.addEventListener("pointerdown", startMusicOnce, { once: true });
+
+  document.getElementById("soundToggle").addEventListener("click", function(e) {
+    e.stopPropagation();
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "🔊" : "🔇";
+    if (soundOn && !musicStarted) startMusicOnce();
+  });
+
+  // 4. Whack-a-Mole Random Pop-Up / Duck-Down Engine
+  const board = document.getElementById("board");
+  const checklist = document.getElementById("checklistItems");
+  const counterText = document.getElementById("counterText");
+  const progressFill = document.getElementById("progressFill");
+  let clearedSet = new Set();
+  let slotStates = [];
+  let gameActive = false;
+
+  function clearAllTimers() {
+    slotStates.forEach(s => {
+      if (s.timer) clearTimeout(s.timer);
+    });
+  }
+
+  function schedulePopCycle(idx) {
+    if (!gameActive) return;
+    const state = slotStates[idx];
+    const hiddenDelay = 500 + Math.random() * 1400; // Wait before peeking out
+    state.timer = setTimeout(() => {
+      if (!gameActive) return;
+      state.isUp = true;
+      state.btn.classList.remove("whacked");
+      state.btn.classList.add("up");
+
+      // Stay visible for a playful random duration, then duck back down
+      const stayUp = clearedSet.has(idx)
+        ? 900 + Math.random() * 900
+        : 1200 + Math.random() * 1300;
+      state.timer = setTimeout(() => {
+        if (!gameActive) return;
+        state.isUp = false;
+        state.btn.classList.remove("up");
+        schedulePopCycle(idx);
+      }, stayUp);
+    }, hiddenDelay);
+  }
+
+  function initGame() {
+    clearAllTimers();
+    gameActive = true;
+    clearedSet.clear();
+    slotStates = [];
+    board.innerHTML = "";
+    checklist.innerHTML = "";
+    updateProgress();
+
+    // Dynamic checklist chips
+    cardData.stressors.forEach((label, idx) => {
+      const chip = document.createElement("span");
+      chip.className = "stressor-chip";
+      chip.id = "chip-" + idx;
+      chip.textContent = label;
+      checklist.appendChild(chip);
+    });
+
+    // Build cylindrical pegs in holes
+    cardData.stressors.forEach((label, idx) => {
+      const vis = getVisual(label, idx);
+      const cell = document.createElement("div");
+      cell.className = "hole-cell";
+
+      const pow = document.createElement("div");
+      pow.className = "pow-burst";
+      pow.textContent = "WHACK! ✨";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stressor-btn";
+      btn.setAttribute("aria-label", "Whack " + label);
+      btn.innerHTML = `
+        <div class="cylinder-peg" style="background:${vis.grad};">
+          <span class="peg-emoji">${vis.icon}</span>
+          <span class="peg-label">${escapeHtml(label)}</span>
+        </div>
+      `;
+
+      const pit = document.createElement("div");
+      pit.className = "hole-pit";
+
+      const rimFront = document.createElement("div");
+      rimFront.className = "hole-rim-front";
+
+      const state = { btn, pow, isUp: false, timer: null };
+      slotStates.push(state);
+
+      btn.addEventListener("pointerdown", (e) => {
+        if (!gameActive || !state.isUp) return;
+        state.isUp = false;
+        if (state.timer) clearTimeout(state.timer);
+
+        playWhackSound();
+        btn.classList.remove("up");
+        btn.classList.add("whacked");
+        pow.classList.remove("show");
+        void pow.offsetWidth; // restart burst animation
+        pow.classList.add("show");
+
+        if (!clearedSet.has(idx)) {
+          clearedSet.add(idx);
+          const chip = document.getElementById("chip-" + idx);
+          if (chip) chip.classList.add("cleared");
+          updateProgress();
+        }
+
+        if (clearedSet.size === cardData.stressors.length) {
+          gameActive = false;
+          clearAllTimers();
+          setTimeout(showFinale, 520);
+        } else {
+          schedulePopCycle(idx);
+        }
+      });
+
+      cell.appendChild(pow);
+      cell.appendChild(btn);
+      cell.appendChild(pit);
+      cell.appendChild(rimFront);
+      board.appendChild(cell);
+
+      // Start each hole's random pop-up cycle
+      schedulePopCycle(idx);
+    });
+  }
+
+  function updateProgress() {
+    const total = cardData.stressors.length;
+    const done = clearedSet.size;
+    counterText.textContent = done + " / " + total;
+    progressFill.style.width = Math.round((done / total) * 100) + "%";
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function showFinale() {
+    document.getElementById("scene-game").classList.remove("active");
+    document.getElementById("scene-finale").classList.add("active");
+    playCelebrationChord();
+    launchGoldenConfetti();
+  }
+
+  document.getElementById("replayBtn").addEventListener("click", () => {
+    document.getElementById("scene-finale").classList.remove("active");
+    document.getElementById("scene-game").classList.add("active");
+    initGame();
+  });
+
+  // 5. Golden Confetti Finale
+  const canvas = document.getElementById("confetti-canvas");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+  let running = false;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function launchGoldenConfetti() {
+    const colors = ["#d4af37", "#f5d061", "#fde047", "#fef08a", "#f59e0b", "#ffffff"];
+    for (let i = 0; i < 90; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -15 - Math.random() * canvas.height * 0.4,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 5 + 3,
+        vy: Math.random() * 3 + 1.8,
+        vx: (Math.random() - 0.5) * 2.2,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.14,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+    if (!running) {
+      running = true;
+      tickConfetti();
+    }
+  }
+
+  function tickConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.y < canvas.height + 30);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vRot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    if (particles.length > 0) requestAnimationFrame(tickConfetti);
+    else running = false;
+  }
+
+  initGame();
+})();
+</script>
+</body>
+</html>
