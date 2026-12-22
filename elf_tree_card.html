@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Elf's Ornament Count — Interactive Christmas Card</title>
+
+<!-- Open Graph tags for WhatsApp Link Preview -->
+<meta property="og:title" content="Can You Count All the Ornaments? 🎄" />
+<meta property="og:description" content="Help the Elf count the hidden ornaments on the Christmas tree to light up the star and scratch off your holiday wish!" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://skourmail.github.io/deltagamma-cards/elf-tree-preview.jpg" />
+
+<style>
+  :root {
+    --pine-dark: #072216;
+    --pine-mid: #0e3d28;
+    --pine-light: #185c3d;
+    --crimson-dark: #5c0f15;
+    --crimson: #9e1c24;
+    --crimson-light: #c82a34;
+    --gold-light: #fff3be;
+    --gold-bright: #f5d061;
+    --gold-mid: #d4af37;
+    --gold-dark: #8c6a1c;
+    --cream: #fffdf7;
+    --text-soft: #e6efe8;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 10%, #1b5c3e 0%, #0d3623 48%, #051810 100%);
+    color: var(--cream);
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+    overflow: hidden;
+  }
+
+  #snow-canvas, #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #snow-canvas { z-index: 1; }
+  #confetti-canvas { z-index: 10; }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 12px 14px;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 2px 6px;
+  }
+
+  .brand-badge {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+    border: 1px solid rgba(245, 208, 97, 0.55);
+    padding: 5px 12px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .sound-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 208, 97, 0.6);
+    background: rgba(92, 15, 21, 0.85);
+    color: var(--gold-light);
+    font-size: 17px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(14, 61, 40, 0.68) 0%, rgba(7, 34, 22, 0.92) 100%);
+    border: 2px solid rgba(212, 175, 55, 0.62);
+    border-radius: 22px;
+    box-shadow:
+      0 18px 46px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 243, 190, 0.3),
+      inset 0 0 36px rgba(212, 175, 55, 0.08);
+    padding: 10px 12px 14px;
+    overflow: hidden;
+  }
+
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 17px;
+    border: 1px solid rgba(245, 208, 97, 0.25);
+    pointer-events: none;
+  }
+
+  .scene {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeIn 0.45s ease forwards;
+  }
+  .scene.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* SVG Tree & Elf stage */
+  .art-wrap {
+    width: 100%;
+    max-width: 420px;
+    flex: 1;
+    min-height: 280px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+  }
+  .art-wrap svg {
+    width: 100%;
+    height: 100%;
+    max-height: 350px;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
+  }
+
+  /* Animations placed on inner <g> so SVG translate positioning is preserved */
+  .elf-idle {
+    animation: elfBob 3.2s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  @keyframes elfBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .elf-cheer {
+    animation: elfJump 0.48s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  @keyframes elfJump {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .arm-clap-l {
+    animation: clapL 0.28s ease-in-out infinite;
+    transform-origin: 62px 146px;
+  }
+  .arm-clap-r {
+    animation: clapR 0.28s ease-in-out infinite;
+    transform-origin: 114px 146px;
+  }
+  @keyframes clapL {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-22deg); }
+  }
+  @keyframes clapR {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(22deg); }
+  }
+
+  .star-glow-pulse {
+    animation: starPulse 1.4s ease-in-out infinite;
+    transform-origin: 165px 28px;
+  }
+  @keyframes starPulse {
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.18); }
+  }
+
+  .cheer-bubble {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--crimson-dark);
+    background: linear-gradient(135deg, var(--gold-light), var(--gold-bright));
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: none;
+    animation: popIn 0.35s ease forwards;
+  }
+  .cheer-bubble.show { display: block; }
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.6); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* Dialogue & Guess Controls */
+  .control-panel {
+    width: 100%;
+    background: linear-gradient(145deg, rgba(92, 15, 21, 0.92), rgba(58, 9, 13, 0.95));
+    border: 1.5px solid rgba(245, 208, 97, 0.6);
+    border-radius: 16px;
+    padding: 11px 14px;
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .speaker-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-weight: 800;
+    color: var(--pine-dark);
+    background: linear-gradient(135deg, var(--gold-light), var(--gold-mid));
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+  }
+
+  .prompt-text {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.35;
+    color: var(--cream);
+  }
+
+  .recipient-name {
+    color: var(--gold-bright);
+    font-weight: 700;
+  }
+
+  .hint-banner {
+    margin: 6px 0 8px;
+    min-height: 22px;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--gold-light);
+  }
+
+  .guess-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .guess-input {
+    width: 96px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    border: 2px solid var(--gold-bright);
+    background: var(--cream);
+    color: var(--crimson-dark);
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+    outline: none;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-size: 14.5px;
+    font-weight: 800;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.15s ease;
+  }
+  .btn:active { transform: scale(0.95); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-bright) 45%, var(--gold-mid) 100%);
+    color: #2b1803;
+    box-shadow: 0 5px 16px rgba(212, 175, 55, 0.35);
+  }
+
+  .btn-green {
+    background: linear-gradient(135deg, #1f7a50, #0d462c);
+    color: var(--gold-light);
+    border: 1px solid rgba(245, 208, 97, 0.6);
+  }
+
+  .actions {
+    width: 100%;
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .actions .btn { flex: 1; }
+
+  /* Scratch Card Scene */
+  .scratch-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    height: 225px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2.5px solid var(--gold-bright);
+    box-shadow:
+      0 14px 34px rgba(0, 0, 0, 0.65),
+      0 0 28px rgba(245, 208, 97, 0.28);
+    background: radial-gradient(circle at 50% 35%, #b8212b 0%, #7d121a 65%, #47080d 100%);
+    margin: 8px 0;
+  }
+
+  .scratch-underlay {
+    position: absolute;
+    inset: 0;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .wish-title {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin-bottom: 8px;
+  }
+
+  .wish-body {
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--cream);
+    margin: 0 0 10px;
+    max-height: 122px;
+    overflow-y: auto;
+  }
+
+  .wish-from {
+    font-size: 13px;
+    color: var(--gold-light);
+    font-style: italic;
+  }
+
+  #scratch-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .scratch-hint {
+    font-size: 12.5px;
+    color: var(--gold-light);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin: 4px 0 0;
+  }
+
+  .footer-link {
+    text-align: center;
+    margin-top: 6px;
+    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: rgba(230, 239, 232, 0.78);
+  }
+  .footer-link a {
+    color: var(--gold-bright);
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Global always-visible SVG defs so gradients never drop across scenes -->
+<svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="goldAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4be" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#f5d061" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f5d061" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="treeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#227a50"/>
+      <stop offset="55%" stop-color="#115235"/>
+      <stop offset="100%" stop-color="#072b1b"/>
+    </linearGradient>
+    <linearGradient id="treeGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e6e47"/>
+      <stop offset="60%" stop-color="#0f472d"/>
+      <stop offset="100%" stop-color="#062417"/>
+    </linearGradient>
+    <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4e2f19"/>
+      <stop offset="50%" stop-color="#784c2a"/>
+      <stop offset="100%" stop-color="#3b2210"/>
+    </linearGradient>
+    <radialGradient id="elfSkin" cx="45%" cy="36%" r="60%">
+      <stop offset="0%" stop-color="#fce1cc"/>
+      <stop offset="60%" stop-color="#e6b492"/>
+      <stop offset="100%" stop-color="#bd8563"/>
+    </radialGradient>
+    <linearGradient id="elfRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c42832"/>
+      <stop offset="55%" stop-color="#8c161e"/>
+      <stop offset="100%" stop-color="#520a0f"/>
+    </linearGradient>
+    <linearGradient id="elfGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f754d"/>
+      <stop offset="55%" stop-color="#104a2f"/>
+      <stop offset="100%" stop-color="#072617"/>
+    </linearGradient>
+    <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff6c7"/>
+      <stop offset="45%" stop-color="#e3be4f"/>
+      <stop offset="100%" stop-color="#8c6814"/>
+    </linearGradient>
+    <radialGradient id="ornRed" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ff8a8a"/>
+      <stop offset="40%" stop-color="#c91f2a"/>
+      <stop offset="100%" stop-color="#5c090f"/>
+    </radialGradient>
+    <radialGradient id="ornGold" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fff8cc"/>
+      <stop offset="45%" stop-color="#e5bd42"/>
+      <stop offset="100%" stop-color="#7c5b10"/>
+    </radialGradient>
+    <radialGradient id="ornWhite" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#e7e4dc"/>
+      <stop offset="100%" stop-color="#aba496"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<canvas id="snow-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app">
+  <div class="top-bar">
+    <span class="brand-badge">Holiday Counting Game</span>
+    <button class="sound-btn" id="soundToggle" aria-label="Toggle Sound">🔊</button>
+  </div>
+
+  <div class="stage">
+    <!-- SCENE 1: Tree & Elf Guessing Game -->
+    <section class="scene active" id="scene-1">
+      <div class="art-wrap">
+        <div class="cheer-bubble" id="cheerBubble">Hooray! You got it! 🎉</div>
+        <svg viewBox="0 0 420 330" xmlns="http://www.w3.org/2000/svg" aria-label="Huge decorated Christmas tree and smiling Elf">
+          <!-- Ground snowbank -->
+          <ellipse cx="210" cy="316" rx="198" ry="20" fill="#eef5f0" opacity="0.92"/>
+          <ellipse cx="210" cy="320" rx="170" ry="12" fill="#d3e0d8" opacity="0.7"/>
+
+          <!-- HUGE CHRISTMAS TREE (Left/Center) -->
+          <g transform="translate(8, 6)">
+            <!-- Trunk -->
+            <rect x="148" y="274" width="34" height="36" rx="4" fill="url(#trunkGrad)"/>
+
+            <!-- Back layer ornaments (partially hidden behind leaves!) -->
+            <g id="ornaments-back"></g>
+
+            <!-- Tier 4 (Bottom boughs) -->
+            <path d="M165 162 L44 276 Q165 294 286 276 Z" fill="url(#treeGrad2)"/>
+            <path d="M165 162 L44 276 Q82 284 108 268 Q138 286 165 270 Q196 286 226 268 Q254 284 286 276 Z" fill="url(#treeGrad1)" opacity="0.88"/>
+
+            <!-- Tier 3 -->
+            <path d="M165 112 L62 220 Q165 236 268 220 Z" fill="url(#treeGrad2)"/>
+            <path d="M165 112 L62 220 Q96 228 122 212 Q146 228 165 214 Q188 228 214 212 Q240 228 268 220 Z" fill="url(#treeGrad1)" opacity="0.9"/>
+
+            <!-- Tier 2 -->
+            <path d="M165 66 L84 162 Q165 176 246 162 Z" fill="url(#treeGrad2)"/>
+            <path d="M165 66 L84 162 Q114 170 138 156 Q165 170 192 156 Q216 170 246 162 Z" fill="url(#treeGrad1)" opacity="0.92"/>
+
+            <!-- Tier 1 (Top) -->
+            <path d="M165 30 L108 106 Q165 118 222 106 Z" fill="url(#treeGrad1)"/>
+
+            <!-- Gold garland ribbons -->
+            <path d="M124 94 Q165 112 206 94" stroke="url(#goldMetal)" stroke-width="3.5" fill="none" opacity="0.82" stroke-linecap="round"/>
+            <path d="M100 148 Q165 172 230 148" stroke="url(#goldMetal)" stroke-width="4" fill="none" opacity="0.82" stroke-linecap="round"/>
+            <path d="M76 208 Q165 236 254 208" stroke="url(#goldMetal)" stroke-width="4.5" fill="none" opacity="0.82" stroke-linecap="round"/>
+
+            <!-- Front ornaments (fully visible) -->
+            <g id="ornaments-front"></g>
+
+            <!-- Small gifts under tree -->
+            <g transform="translate(88, 276)">
+              <rect x="0" y="6" width="38" height="28" rx="3" fill="url(#elfRed)" stroke="url(#goldMetal)" stroke-width="1.5"/>
+              <rect x="15" y="6" width="8" height="28" fill="url(#goldMetal)"/>
+              <rect x="0" y="16" width="38" height="6" fill="url(#goldMetal)"/>
+            </g>
+            <g transform="translate(202, 278)">
+              <rect x="0" y="6" width="34" height="26" rx="3" fill="#fffdf7" stroke="url(#goldMetal)" stroke-width="1.5"/>
+              <rect x="13" y="6" width="8" height="26" fill="url(#elfRed)"/>
+              <rect x="0" y="15" width="34" height="6" fill="url(#elfRed)"/>
+            </g>
+
+            <!-- Tree Topper Star (glows brightly when guessed right!) -->
+            <circle id="starGlow" cx="165" cy="28" r="34" fill="url(#goldAura)" opacity="0.08"/>
+            <polygon id="treeStar"
+              points="165,6 171.5,20.5 187,22 175.5,32.5 178.5,48 165,40 151.5,48 154.5,32.5 143,22 158.5,20.5"
+              fill="#b39b59" stroke="#8c6a1c" stroke-width="1.5"/>
+          </g>
+
+          <!-- ELF (Right, clearly separated from tree) -->
+          <g transform="translate(262, 102) scale(0.95)">
+            <g id="elfGroup" class="elf-idle">
+              <!-- Legs & shoes -->
+              <rect x="64" y="182" width="16" height="32" rx="6" fill="#fffdf7"/>
+              <rect x="96" y="182" width="16" height="32" rx="6" fill="#fffdf7"/>
+              <ellipse cx="68" cy="216" rx="14" ry="7" fill="url(#elfRed)"/>
+              <ellipse cx="108" cy="216" rx="14" ry="7" fill="url(#elfRed)"/>
+
+              <!-- Body tunic (green with gold & red trim) -->
+              <path d="M48 200 C48 148, 62 126, 88 126 C114 126, 128 148, 128 200 Z" fill="url(#elfGreen)"/>
+              <path d="M54 130 L88 150 L122 130 L116 144 L88 160 L60 144 Z" fill="url(#elfRed)"/>
+              <path d="M54 130 L88 150 L122 130" stroke="url(#goldMetal)" stroke-width="3" fill="none"/>
+              <!-- Belt -->
+              <rect x="52" y="168" width="72" height="11" rx="3" fill="#231810"/>
+              <rect x="78" y="165" width="20" height="17" rx="3" fill="none" stroke="url(#goldMetal)" stroke-width="3"/>
+
+              <!-- Left & Right Arms (animated to clap when winning!) -->
+              <g id="elfArmL">
+                <path d="M60 138 L34 156" stroke="url(#elfGreen)" stroke-width="15" stroke-linecap="round"/>
+                <circle cx="32" cy="158" r="8" fill="url(#elfSkin)"/>
+              </g>
+              <g id="elfArmR">
+                <path d="M116 138 L142 156" stroke="url(#elfGreen)" stroke-width="15" stroke-linecap="round"/>
+                <circle cx="144" cy="158" r="8" fill="url(#elfSkin)"/>
+              </g>
+
+              <!-- Ears -->
+              <path d="M54 90 L34 78 L51 106 Z" fill="url(#elfSkin)"/>
+              <path d="M122 90 L142 78 L125 106 Z" fill="url(#elfSkin)"/>
+              <!-- Head -->
+              <ellipse cx="88" cy="92" rx="32" ry="34" fill="url(#elfSkin)"/>
+              <!-- Hair -->
+              <path d="M56 86 C56 56, 120 56, 120 86 C112 75, 98 73, 88 75 C74 73, 64 77, 56 86 Z" fill="#5e3a24"/>
+              <!-- Red Hat with white fur trim & gold bell -->
+              <path d="M52 68 C66 24, 112 18, 146 32 C126 50, 118 58, 122 68 Z" fill="url(#elfRed)"/>
+              <circle cx="148" cy="33" r="7.5" fill="url(#goldMetal)"/>
+              <path d="M50 68 Q88 57 126 68 L124 79 Q88 68 52 79 Z" fill="#fffdf7"/>
+              <!-- Eyes -->
+              <circle cx="76" cy="92" r="4" fill="#1b2621"/>
+              <circle cx="77.2" cy="90.6" r="1.4" fill="#fff"/>
+              <circle cx="100" cy="92" r="4" fill="#1b2621"/>
+              <circle cx="101.2" cy="90.6" r="1.4" fill="#fff"/>
+              <!-- Rosy cheeks -->
+              <ellipse cx="67" cy="101" rx="7" ry="4.5" fill="#e27a72" opacity="0.45"/>
+              <ellipse cx="109" cy="101" rx="7" ry="4.5" fill="#e27a72" opacity="0.45"/>
+              <!-- Mouth (becomes wide cheering smile on win) -->
+              <path id="elfMouth" d="M77 107 Q88 115 99 107" stroke="#7d3b32" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="control-panel">
+        <span class="speaker-tag" id="panelTag">The Elf</span>
+        <p class="prompt-text" id="promptText">
+          Hi <span class="recipient-name" id="recName">Friend</span>! How many ornaments are on the tree?
+          <br><span style="font-size:12.5px; color:var(--gold-light);">(Look closely—some peek behind the leaves!)</span>
+        </p>
+        <div class="hint-banner" id="hintBanner"></div>
+
+        <div class="guess-row" id="guessControls">
+          <input type="number" id="guessInput" class="guess-input" min="1" max="40" inputmode="numeric" placeholder="?" aria-label="Enter ornament count guess" />
+          <button class="btn btn-gold" id="guessBtn" type="button">Check Guess</button>
+        </div>
+
+        <div class="actions" id="winActions" style="display:none;">
+          <button class="btn btn-gold" id="openWishBtn" type="button">Open Your Holiday Wish →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: Golden Scratch Card Reveal -->
+    <section class="scene" id="scene-2" style="justify-content:center; gap:10px;">
+      <div style="text-align:center;">
+        <span class="speaker-tag">Holiday Wish Unlocked</span>
+        <h2 style="margin:6px 0 2px; font-size:21px; color:var(--gold-light);">Scratch to Reveal</h2>
+      </div>
+
+      <div class="scratch-wrap">
+        <div class="scratch-underlay">
+          <div class="wish-title">✦ Merry Christmas ✦</div>
+          <p class="wish-body" id="finalWishText">Wishing you warmth, laughter, and magic this Christmas!</p>
+          <div class="wish-from" id="finalFromText">— With love</div>
+        </div>
+        <canvas id="scratch-canvas" width="340" height="225"></canvas>
+      </div>
+
+      <p class="scratch-hint" id="scratchStatus">Rub your finger across the gold foil above ✨</p>
+
+      <div class="actions">
+        <button class="btn btn-green" id="revealAllBtn" type="button">Reveal Instantly</button>
+        <button class="btn btn-gold" id="playAgainBtn" type="button">Play Again</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer-link">
+    Made with <a href="https://payhip.com/DeltaGamma/" target="_blank" rel="noopener">DeltaGamma Cards</a>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 1. UTF-8 safe Base64 Decoder
+  function decodePayload() {
+    const params = new URLSearchParams(window.location.search);
+    const c = params.get("c");
+    const defaults = {
+      to: "Friend",
+      from: "Your Secret Santa",
+      wish: "May your Christmas sparkle with joy, cozy moments, and wonderful surprises all year long. Merry Christmas!"
+    };
+    if (!c) return defaults;
+    try {
+      const bin = atob(c.replace(/-/g, "+").replace(/_/g, "/"));
+      const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      const data = JSON.parse(new TextDecoder().decode(bytes));
+      return {
+        to: data.to || defaults.to,
+        from: data.from || defaults.from,
+        wish: data.wish || defaults.wish
+      };
+    } catch (e) {
+      return defaults;
+    }
+  }
+
+  const cardData = decodePayload();
+  document.getElementById("recName").textContent = cardData.to;
+  document.getElementById("finalWishText").textContent = cardData.wish;
+  document.getElementById("finalFromText").textContent = "— " + cardData.from;
+
+  // 2. Soft Christmas background music (Web Audio API, starts on first interaction)
+  let soundOn = true;
+  let audioCtx = null;
+  let musicStarted = false;
+
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playTone(freq, dur, type, vol) {
+    if (!soundOn) return;
+    try {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol || 0.04, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function playWinFanfare() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      setTimeout(() => playTone(f, 0.55, "triangle", 0.065), i * 85);
+    });
+  }
+
+  // Soft music-box loop of "Jingle Bells" chorus
+  const melody = [
+    [659.25, 0.28], [659.25, 0.28], [659.25, 0.52],
+    [659.25, 0.28], [659.25, 0.28], [659.25, 0.52],
+    [659.25, 0.28], [783.99, 0.28], [523.25, 0.36], [587.33, 0.2], [659.25, 0.72],
+    [698.46, 0.28], [698.46, 0.28], [698.46, 0.4], [698.46, 0.2],
+    [698.46, 0.28], [659.25, 0.28], [659.25, 0.28], [659.25, 0.2],
+    [659.25, 0.28], [587.33, 0.28], [587.33, 0.28], [659.25, 0.28], [587.33, 0.48], [783.99, 0.58]
+  ];
+  let mIdx = 0;
+
+  function loopMusic() {
+    if (!soundOn) {
+      setTimeout(loopMusic, 400);
+      return;
+    }
+    const [freq, dur] = melody[mIdx];
+    playTone(freq, dur * 1.15, "sine", 0.02);
+    mIdx = (mIdx + 1) % melody.length;
+    setTimeout(loopMusic, dur * 1000);
+  }
+
+  function startMusicOnce() {
+    if (musicStarted) return;
+    musicStarted = true;
+    ensureAudio();
+    loopMusic();
+  }
+  document.addEventListener("pointerdown", startMusicOnce, { once: true });
+
+  document.getElementById("soundToggle").addEventListener("click", function(e) {
+    e.stopPropagation();
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "🔊" : "🔇";
+    if (soundOn && !musicStarted) startMusicOnce();
+  });
+
+  // 3. Random Ornament Placement (some partially hidden behind pine boughs!)
+  const frontSlots = [
+    [165, 86], [134, 134], [194, 134], [164, 152],
+    [106, 190], [148, 198], [186, 196], [224, 190],
+    [82, 248], [126, 256], [168, 252], [208, 256], [248, 248]
+  ];
+  const backSlots = [
+    [122, 92], [208, 92], [96, 146], [234, 146],
+    [76, 206], [254, 206], [56, 260], [274, 260]
+  ];
+  const ornamentFills = ["url(#ornRed)", "url(#ornGold)", "url(#ornWhite)"];
+
+  let targetCount = 0;
+  let attempts = 0;
+
+  function makeSvgEl(tag, attrs) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    return el;
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function generateTreeOrnaments() {
+    const backG = document.getElementById("ornaments-back");
+    const frontG = document.getElementById("ornaments-front");
+    backG.innerHTML = "";
+    frontG.innerHTML = "";
+    attempts = 0;
+
+    // Pick a random total between 8 and 16 each play
+    const backCount = Math.floor(Math.random() * 3) + 2; // 2 to 4 peeking behind leaves
+    const frontCount = Math.floor(Math.random() * 7) + 6; // 6 to 12 on the front
+    targetCount = backCount + frontCount;
+
+    shuffle(backSlots).slice(0, backCount).forEach(([x, y]) => {
+      const r = 9.5;
+      const fill = ornamentFills[Math.floor(Math.random() * ornamentFills.length)];
+      backG.appendChild(makeSvgEl("circle", { cx: x, cy: y, r: r, fill: fill, stroke: "#8c6a1c", "stroke-width": 0.9 }));
+    });
+
+    shuffle(frontSlots).slice(0, frontCount).forEach(([x, y]) => {
+      const r = 8.5 + Math.random() * 1.6;
+      const fill = ornamentFills[Math.floor(Math.random() * ornamentFills.length)];
+      frontG.appendChild(makeSvgEl("circle", { cx: x, cy: y, r: r, fill: fill, stroke: "#8c6a1c", "stroke-width": 0.8 }));
+      frontG.appendChild(makeSvgEl("circle", { cx: x - 2.6, cy: y - 2.6, r: 2.1, fill: "#ffffff", opacity: 0.7 }));
+    });
+
+    // Reset star & elf state
+    document.getElementById("treeStar").setAttribute("fill", "#b39b59");
+    document.getElementById("starGlow").setAttribute("opacity", "0.08");
+    document.getElementById("starGlow").classList.remove("star-glow-pulse");
+    document.getElementById("elfGroup").setAttribute("class", "elf-idle");
+    document.getElementById("elfArmL").setAttribute("class", "");
+    document.getElementById("elfArmR").setAttribute("class", "");
+    document.getElementById("elfMouth").setAttribute("d", "M77 107 Q88 115 99 107");
+    document.getElementById("elfMouth").setAttribute("fill", "none");
+    document.getElementById("cheerBubble").classList.remove("show");
+    document.getElementById("hintBanner").textContent = "";
+    document.getElementById("guessInput").value = "";
+    document.getElementById("guessControls").style.display = "flex";
+    document.getElementById("winActions").style.display = "none";
+    document.getElementById("panelTag").textContent = "The Elf";
+    document.getElementById("promptText").innerHTML = 'Hi <span class="recipient-name">' + escapeHtml(cardData.to) + '</span>! How many ornaments are on the tree?<br><span style="font-size:12.5px; color:var(--gold-light);">(Look closely—some peek behind the leaves!)</span>';
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  generateTreeOrnaments();
+
+  // 4. Guessing Logic with More than / Less than hints
+  const guessInput = document.getElementById("guessInput");
+  const hintBanner = document.getElementById("hintBanner");
+
+  function handleGuess() {
+    const val = parseInt(guessInput.value, 10);
+    if (isNaN(val) || val < 1) {
+      hintBanner.textContent = "Enter a number to start guessing!";
+      return;
+    }
+    attempts++;
+    if (val < targetCount) {
+      playTone(330, 0.25, "triangle", 0.05);
+      hintBanner.textContent = "⬆️ More than " + val + "! Look behind the leaves too.";
+      guessInput.select();
+    } else if (val > targetCount) {
+      playTone(293.66, 0.25, "triangle", 0.05);
+      hintBanner.textContent = "⬇️ Less than " + val + "! Try counting again.";
+      guessInput.select();
+    } else {
+      triggerWin();
+    }
+  }
+
+  document.getElementById("guessBtn").addEventListener("click", handleGuess);
+  guessInput.addEventListener("keydown", e => { if (e.key === "Enter") handleGuess(); });
+
+  function triggerWin() {
+    playWinFanfare();
+    // Light up tree topper star
+    document.getElementById("treeStar").setAttribute("fill", "url(#goldMetal)");
+    document.getElementById("starGlow").setAttribute("opacity", "0.95");
+    document.getElementById("starGlow").classList.add("star-glow-pulse");
+    // Elf smiles wide, claps, and cheers
+    document.getElementById("elfGroup").setAttribute("class", "elf-cheer");
+    document.getElementById("elfArmL").setAttribute("class", "arm-clap-l");
+    document.getElementById("elfArmR").setAttribute("class", "arm-clap-r");
+    document.getElementById("elfMouth").setAttribute("d", "M74 105 Q88 122 102 105 Z");
+    document.getElementById("elfMouth").setAttribute("fill", "#9e2027");
+    document.getElementById("cheerBubble").classList.add("show");
+    // Update panel
+    document.getElementById("panelTag").textContent = "Brilliant!";
+    document.getElementById("promptText").innerHTML = 'Spot on! There are <strong style="color:var(--gold-bright);">' + targetCount + '</strong> ornaments! You lit up the star!';
+    hintBanner.textContent = "Solved in " + attempts + (attempts === 1 ? " try! 🌟" : " tries! 🌟");
+    document.getElementById("guessControls").style.display = "none";
+    document.getElementById("winActions").style.display = "flex";
+  }
+
+  document.getElementById("openWishBtn").addEventListener("click", () => {
+    playWinFanfare();
+    showScene(2);
+    initScratchCard();
+  });
+
+  function showScene(n) {
+    document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+    document.getElementById("scene-" + n).classList.add("active");
+  }
+
+  // 5. Golden Scratch Card + Gold Star Confetti Finale
+  const scCanvas = document.getElementById("scratch-canvas");
+  const scCtx = scCanvas.getContext("2d");
+  let isDrawing = false;
+  let revealed = false;
+
+  function initScratchCard() {
+    revealed = false;
+    scCanvas.style.transition = "none";
+    scCanvas.style.opacity = "1";
+    scCanvas.style.pointerEvents = "auto";
+    document.getElementById("scratchStatus").textContent = "Rub your finger across the gold foil above ✨";
+
+    const w = scCanvas.width;
+    const h = scCanvas.height;
+    scCtx.globalCompositeOperation = "source-over";
+    const grad = scCtx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#fff2b3");
+    grad.addColorStop(0.32, "#d4af37");
+    grad.addColorStop(0.62, "#f8df82");
+    grad.addColorStop(1, "#9a741b");
+    scCtx.fillStyle = grad;
+    scCtx.fillRect(0, 0, w, h);
+
+    scCtx.fillStyle = "rgba(255,255,255,0.22)";
+    for (let i = -h; i < w + h; i += 28) {
+      scCtx.beginPath();
+      scCtx.moveTo(i, 0);
+      scCtx.lineTo(i + 10, 0);
+      scCtx.lineTo(i - 50, h);
+      scCtx.lineTo(i - 60, h);
+      scCtx.closePath();
+      scCtx.fill();
+    }
+
+    scCtx.fillStyle = "#3b2803";
+    scCtx.font = "bold 20px Georgia, serif";
+    scCtx.textAlign = "center";
+    scCtx.fillText("✦ Scratch Here ✦", w / 2, h / 2 - 4);
+    scCtx.font = "13px -apple-system, sans-serif";
+    scCtx.fillText("Your Holiday Wish Awaits", w / 2, h / 2 + 20);
+  }
+
+  function getPos(e) {
+    const rect = scCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (scCanvas.width / rect.width),
+      y: (clientY - rect.top) * (scCanvas.height / rect.height)
+    };
+  }
+
+  function scratch(e) {
+    if (!isDrawing || revealed) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    scCtx.globalCompositeOperation = "destination-out";
+    scCtx.beginPath();
+    scCtx.arc(pos.x, pos.y, 26, 0, Math.PI * 2);
+    scCtx.fill();
+    checkReveal();
+  }
+
+  function checkReveal() {
+    const data = scCtx.getImageData(0, 0, scCanvas.width, scCanvas.height).data;
+    let cleared = 0;
+    const total = data.length / 4;
+    for (let i = 3; i < data.length; i += 16) {
+      if (data[i] < 128) cleared++;
+    }
+    if (cleared / (total / 4) > 0.45) revealAll();
+  }
+
+  function revealAll() {
+    if (revealed) return;
+    revealed = true;
+    playWinFanfare();
+    launchGoldStars();
+    scCanvas.style.transition = "opacity 0.55s ease";
+    scCanvas.style.opacity = "0";
+    scCanvas.style.pointerEvents = "none";
+    document.getElementById("scratchStatus").textContent = "Merry Christmas! 🎄✨";
+  }
+
+  scCanvas.addEventListener("mousedown", e => { isDrawing = true; scratch(e); });
+  scCanvas.addEventListener("mousemove", scratch);
+  window.addEventListener("mouseup", () => { isDrawing = false; });
+  scCanvas.addEventListener("touchstart", e => { isDrawing = true; scratch(e); }, { passive: false });
+  scCanvas.addEventListener("touchmove", scratch, { passive: false });
+  window.addEventListener("touchend", () => { isDrawing = false; });
+
+  document.getElementById("revealAllBtn").addEventListener("click", revealAll);
+  document.getElementById("playAgainBtn").addEventListener("click", () => {
+    generateTreeOrnaments();
+    showScene(1);
+  });
+
+  // 6. Snow & Gold Star Confetti Canvases
+  const snowCanvas = document.getElementById("snow-canvas");
+  const sCtx = snowCanvas.getContext("2d");
+  const confCanvas = document.getElementById("confetti-canvas");
+  const cCtx = confCanvas.getContext("2d");
+  let flakes = [];
+  let stars = [];
+  let confettiRunning = false;
+
+  function resizeCanvases() {
+    snowCanvas.width = window.innerWidth;
+    snowCanvas.height = window.innerHeight;
+    confCanvas.width = window.innerWidth;
+    confCanvas.height = window.innerHeight;
+  }
+  resizeCanvases();
+  window.addEventListener("resize", resizeCanvases);
+
+  for (let i = 0; i < 42; i++) {
+    flakes.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 2.2 + 0.9,
+      speed: Math.random() * 0.7 + 0.25,
+      gold: Math.random() > 0.65
+    });
+  }
+
+  function drawSnow() {
+    sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    flakes.forEach(f => {
+      f.y += f.speed;
+      f.x += Math.sin(f.y * 0.01) * 0.3;
+      if (f.y > snowCanvas.height + 5) {
+        f.y = -5;
+        f.x = Math.random() * snowCanvas.width;
+      }
+      sCtx.beginPath();
+      sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      sCtx.fillStyle = f.gold ? "rgba(245,208,97,0.6)" : "rgba(255,253,247,0.58)";
+      sCtx.fill();
+    });
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+
+  function drawStar(ctx, cx, cy, spikes, outerR, innerR, rot, color, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    const step = Math.PI / spikes;
+    for (let i = 0; i < 2 * spikes; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = i * step;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function launchGoldStars() {
+    const colors = ["#fff6c7", "#f5d061", "#d4af37", "#ffe484", "#ffffff"];
+    for (let i = 0; i < 60; i++) {
+      stars.push({
+        x: Math.random() * confCanvas.width,
+        y: -20 - Math.random() * confCanvas.height * 0.5,
+        vy: Math.random() * 2.5 + 1.5,
+        vx: (Math.random() - 0.5) * 1.6,
+        size: Math.random() * 8 + 5,
+        spikes: Math.random() > 0.4 ? 5 : 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.09,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: Math.random() * 0.35 + 0.65
+      });
+    }
+    if (!confettiRunning) {
+      confettiRunning = true;
+      animateConfetti();
+    }
+  }
+
+  function animateConfetti() {
+    cCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    stars = stars.filter(s => s.y < confCanvas.height + 40);
+    stars.forEach(s => {
+      s.x += s.vx;
+      s.y += s.vy;
+      s.rot += s.vRot;
+      drawStar(cCtx, s.x, s.y, s.spikes, s.size, s.size * 0.42, s.rot, s.color, s.alpha);
+    });
+    if (stars.length > 0) requestAnimationFrame(animateConfetti);
+    else confettiRunning = false;
+  }
+})();
+</script>
+</body>
+</html>
