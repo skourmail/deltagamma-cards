@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Whack Away 2026 — Card Maker</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 14px 40px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .container {
+    max-width: 500px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 22px 18px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    text-align: center;
+    color: #0f172a;
+  }
+  .subtitle {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: #64748b;
+    text-align: center;
+  }
+  label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #4f46e5;
+    margin: 14px 0 6px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+  }
+  textarea { resize: vertical; min-height: 76px; }
+  .stressor-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .custom-input { display: none; }
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-wa {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #ffffff;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #fde047, #d4af37);
+    color: #422006;
+  }
+  .btn-outline {
+    background: #f8fafc;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+  }
+  .toast {
+    text-align: center;
+    font-size: 13px;
+    color: #059669;
+    margin-top: 10px;
+    min-height: 18px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Whack Away 2026 🎉</h1>
+    <p class="subtitle">Pick 4 tongue-in-cheek annoyances (or write your own!) to send a clean-slate 2027 card.</p>
+
+    <label for="toName">Recipient's Name</label>
+    <input id="toName" type="text" placeholder="e.g., Arjun" value="Friend" />
+
+    <label for="fromName">Your Name (Sender)</label>
+    <input id="fromName" type="text" placeholder="e.g., Maya" value="Your Friend" />
+
+    <label>Choose 4 Annoyances to Whack</label>
+    <div id="stressorPickers"></div>
+
+    <label for="wishMsg">Celebratory 2027 Message</label>
+    <textarea id="wishMsg">You cleared away all the clutter of 2026! Wishing you a fresh, joyful, and stress-free 2027 filled with bright moments and big wins. ✨</textarea>
+
+    <div class="btn-stack">
+      <a class="btn btn-wa" id="waLink" href="#" target="_blank" rel="noopener">Send via WhatsApp</a>
+      <button class="btn btn-gold" id="copyBtn" type="button">Copy Message &amp; Link</button>
+      <a class="btn btn-outline" id="previewLink" href="#" target="_blank" rel="noopener">Preview Card</a>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+<script>
+(function() {
+  const CARD_BASE_URL = "https://skourmail.github.io/deltagamma-cards/whack_2026_card.html";
+
+  const presetOptions = [
+    "Monday Meetings",
+    "Traffic",
+    "Low Battery",
+    "Unread Emails",
+    "Early Alarms",
+    "Slow Wi-Fi",
+    "Endless Bills",
+    "Laundry Pile"
+  ];
+
+  const container = document.getElementById("stressorPickers");
+  const selects = [];
+  const customInputs = [];
+
+  for (let i = 0; i < 4; i++) {
+    const row = document.createElement("div");
+    row.className = "stressor-row";
+
+    const sel = document.createElement("select");
+    presetOptions.forEach(optText => {
+      const opt = document.createElement("option");
+      opt.value = optText;
+      opt.textContent = optText;
+      sel.appendChild(opt);
+    });
+    const customOpt = document.createElement("option");
+    customOpt.value = "__custom__";
+    customOpt.textContent = "✏️ Write my own...";
+    sel.appendChild(customOpt);
+    sel.value = presetOptions[i];
+
+    const custom = document.createElement("input");
+    custom.type = "text";
+    custom.className = "custom-input";
+    custom.placeholder = "Type your custom stressor (max 22 chars)";
+    custom.maxLength = 22;
+
+    sel.addEventListener("change", () => {
+      custom.style.display = sel.value === "__custom__" ? "block" : "none";
+      buildShare();
+    });
+    custom.addEventListener("input", buildShare);
+
+    row.appendChild(sel);
+    row.appendChild(custom);
+    container.appendChild(row);
+    selects.push(sel);
+    customInputs.push(custom);
+  }
+
+  const toName = document.getElementById("toName");
+  const fromName = document.getElementById("fromName");
+  const wishMsg = document.getElementById("wishMsg");
+  const waLink = document.getElementById("waLink");
+  const previewLink = document.getElementById("previewLink");
+  const copyBtn = document.getElementById("copyBtn");
+  const toast = document.getElementById("toast");
+
+  function encodePayload(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function buildShare() {
+    const stressors = selects.map((sel, i) => {
+      if (sel.value === "__custom__") {
+        return customInputs[i].value.trim() || presetOptions[i];
+      }
+      return sel.value;
+    });
+    const data = {
+      to: toName.value.trim() || "Friend",
+      from: fromName.value.trim() || "Your Friend",
+      stressors,
+      wish: wishMsg.value.trim()
+    };
+    const token = encodePayload(data);
+    const cardUrl = CARD_BASE_URL + "?c=" + token;
+    const message = "🎉 " + data.to + ", time to whack away 2026's annoyances and start 2027 fresh!\nTap to play:\n" + cardUrl;
+
+    waLink.href = "https://wa.me/?text=" + encodeURIComponent(message);
+    previewLink.href = cardUrl;
+    return message;
+  }
+
+  [toName, fromName, wishMsg].forEach(el => el.addEventListener("input", buildShare));
+  buildShare();
+
+  copyBtn.addEventListener("click", () => {
+    const text = buildShare();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        toast.textContent = "Copied! Ready to paste into WhatsApp.";
+        setTimeout(() => toast.textContent = "", 2600);
+      }).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+      toast.textContent = "Copied! Ready to paste into WhatsApp.";
+    } catch (e) {
+      toast.textContent = "Could not auto-copy. Use Send via WhatsApp above.";
+    }
+    document.body.removeChild(ta);
+    setTimeout(() => toast.textContent = "", 2600);
+  }
+})();
+</script>
+</body>
+</html>
