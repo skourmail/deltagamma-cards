@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Elf's Ornament Count — Card Maker</title>
+<style>
+  :root {
+    --pine-dark: #061d13;
+    --pine-card: #0d3623;
+    --crimson: #9e1c24;
+    --gold-light: #fff3be;
+    --gold-bright: #f5d061;
+    --gold-mid: #d4af37;
+    --cream: #fffdf7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 14px 40px;
+    background: radial-gradient(circle at top, #1b5c3e 0%, #0d3623 52%, #051810 100%);
+    color: var(--cream);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 500px;
+    margin: 0 auto;
+    background: rgba(13, 54, 35, 0.94);
+    border: 2px solid rgba(245, 208, 97, 0.58);
+    border-radius: 20px;
+    padding: 22px 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-family: Georgia, serif;
+    font-size: 24px;
+    color: var(--gold-light);
+    text-align: center;
+  }
+  .subtitle {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: #d9e8de;
+    text-align: center;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin: 14px 0 6px;
+  }
+  input, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 208, 97, 0.45);
+    background: var(--pine-dark);
+    color: var(--cream);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 0 3px rgba(245, 208, 97, 0.18);
+  }
+  textarea { resize: vertical; min-height: 82px; }
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-wa {
+    background: linear-gradient(135deg, #2ee370, #16a34a);
+    color: #052010;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold-bright), var(--gold-mid));
+    color: #241602;
+  }
+  .btn-red {
+    background: linear-gradient(135deg, #c42832, #8c161e);
+    color: var(--gold-light);
+    border: 1px solid rgba(245, 208, 97, 0.55);
+  }
+  .toast {
+    text-align: center;
+    font-size: 13px;
+    color: var(--gold-light);
+    margin-top: 10px;
+    min-height: 18px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Elf’s Ornament Count</h1>
+    <p class="subtitle">Personalize your holiday wish. The ornament count randomizes automatically on every play!</p>
+
+    <label for="toName">Recipient's Name</label>
+    <input id="toName" type="text" placeholder="e.g., Maya" value="Maya" />
+
+    <label for="fromName">Your Name (Sender)</label>
+    <input id="fromName" type="text" placeholder="e.g., Aunt Priya" value="Your Secret Santa" />
+
+    <label for="wishMsg">Holiday Wish (Scratch-Card Reveal)</label>
+    <textarea id="wishMsg">May your Christmas sparkle with joy, cozy moments, and wonderful surprises all year long. Merry Christmas! 🎄✨</textarea>
+
+    <div class="btn-stack">
+      <a class="btn btn-wa" id="waLink" href="#" target="_blank" rel="noopener">Send via WhatsApp</a>
+      <button class="btn btn-gold" id="copyBtn" type="button">Copy Message &amp; Link</button>
+      <a class="btn btn-red" id="previewLink" href="#" target="_blank" rel="noopener">Preview Card</a>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+<script>
+(function() {
+  const CARD_BASE_URL = "https://skourmail.github.io/deltagamma-cards/elf_tree_card.html";
+
+  const inputs = ["toName", "fromName", "wishMsg"].map(id => document.getElementById(id));
+  const waLink = document.getElementById("waLink");
+  const previewLink = document.getElementById("previewLink");
+  const copyBtn = document.getElementById("copyBtn");
+  const toast = document.getElementById("toast");
+
+  function encodePayload(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function buildShare() {
+    const data = {
+      to: inputs[0].value.trim() || "Friend",
+      from: inputs[1].value.trim() || "Secret Santa",
+      wish: inputs[2].value.trim()
+    };
+    const token = encodePayload(data);
+    const cardUrl = CARD_BASE_URL + "?c=" + token;
+    const message = "🎄 " + data.to + ", can you count all the ornaments on the Elf's Christmas tree?\nLight up the star and scratch off your holiday wish:\n" + cardUrl;
+
+    waLink.href = "https://wa.me/?text=" + encodeURIComponent(message);
+    previewLink.href = cardUrl;
+    return message;
+  }
+
+  inputs.forEach(el => el.addEventListener("input", buildShare));
+  buildShare();
+
+  copyBtn.addEventListener("click", () => {
+    const text = buildShare();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        toast.textContent = "Copied! Ready to paste into WhatsApp.";
+        setTimeout(() => toast.textContent = "", 2800);
+      }).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+      toast.textContent = "Copied! Ready to paste into WhatsApp.";
+    } catch (e) {
+      toast.textContent = "Could not auto-copy. Use Send via WhatsApp above.";
+    }
+    document.body.removeChild(ta);
+    setTimeout(() => toast.textContent = "", 2800);
+  }
+})();
+</script>
+</body>
+</html>
