@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Champagne Sabrage — Happy New Year 2027</title>
+
+<!-- Open Graph Tags for WhatsApp / Social Previews -->
+<meta property="og:title" content="Ready to Pop 2027? — Champagne Sabrage Card">
+<meta property="og:description" content="Swipe to saber the chilled bottles and unlock a personal New Year's toast.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://skourmail.github.io/deltagamma-cards/sabrage_2027.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ready to Pop 2027? — Champagne Sabrage Card">
+<meta name="twitter:description" content="Swipe to saber the chilled bottles and unlock a personal New Year's toast.">
+<meta name="theme-color" content="#0d1326">
+
+<style>
+  :root {
+    --bg-1: #0b1021;
+    --bg-2: #1c152e;
+    --bg-3: #090d1a;
+    --gold-1: #f7e3a1;
+    --gold-2: #d4a843;
+    --gold-3: #8c6618;
+    --accent: #f3d078;
+    --card-bg: rgba(18, 22, 40, 0.82);
+    --card-border: rgba(212, 168, 67, 0.45);
+    --text-main: #f9f5eb;
+    --text-muted: #cbbd9a;
+  }
+
+  body.theme-emerald {
+    --bg-1: #081c17;
+    --bg-2: #12332a;
+    --bg-3: #061310;
+    --card-bg: rgba(10, 32, 26, 0.84);
+    --card-border: rgba(212, 168, 67, 0.5);
+  }
+
+  body.theme-rose {
+    --bg-1: #231118;
+    --bg-2: #3b1c26;
+    --bg-3: #180b10;
+    --gold-1: #fde4da;
+    --gold-2: #d89b84;
+    --gold-3: #8e5540;
+    --accent: #f2bba6;
+    --card-bg: rgba(42, 20, 28, 0.84);
+    --card-border: rgba(216, 155, 132, 0.48);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--text-main);
+    background: radial-gradient(circle at 50% 25%, var(--bg-2) 0%, var(--bg-1) 55%, var(--bg-3) 100%);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Subtle film grain overlay */
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.045;
+    z-index: 1;
+    background-image:
+      repeating-radial-gradient(circle at 17% 32%, #fff 0, #000 1px, transparent 2px),
+      repeating-radial-gradient(circle at 83% 68%, #fff 0, #000 1px, transparent 2px);
+    background-size: 110px 110px;
+  }
+
+  .scene {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    transform: scale(0.98);
+    z-index: 2;
+  }
+
+  .scene.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  /* Top controls */
+  .top-bar {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(12, 16, 30, 0.65);
+    border: 1px solid var(--card-border);
+    color: var(--gold-1);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    backdrop-filter: blur(6px);
+  }
+
+  .icon-btn {
+    pointer-events: auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--card-border);
+    background: rgba(12, 16, 30, 0.65);
+    color: var(--gold-1);
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.92);
+  }
+
+  #progressPill {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  #progressPill.visible {
+    opacity: 1;
+  }
+
+  /* Scene 1: Velvet Lounge Intro */
+  .intro-card {
+    text-align: center;
+    max-width: 390px;
+    width: 100%;
+    padding: 34px 26px 30px;
+    border-radius: 22px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+  }
+
+  .eyebrow {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2.8px;
+    color: var(--gold-2);
+    margin-bottom: 10px;
+  }
+
+  .intro-title {
+    font-size: 30px;
+    line-height: 1.18;
+    font-weight: normal;
+    background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 60%, var(--gold-1) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .recipient-line {
+    font-size: 17px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 22px;
+  }
+
+  .hero-art {
+    width: 190px;
+    height: 190px;
+    margin: 0 auto 22px;
+    display: block;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+  }
+
+  .saber-float {
+    animation: floatSaber 3.2s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  @keyframes floatSaber {
+    0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+    50% { transform: translate(4px, -6px) rotate(1deg); }
+  }
+
+  .hint-text {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+    line-height: 1.45;
+  }
+
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 30px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 55%, var(--gold-3) 100%);
+    color: #1c1406;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(212, 168, 67, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+  }
+
+  .btn-gold:active {
+    transform: scale(0.96);
+    box-shadow: 0 4px 12px rgba(212, 168, 67, 0.3);
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--gold-1);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+
+  .btn-outline:active {
+    transform: scale(0.96);
+    background: rgba(212, 168, 67, 0.12);
+  }
+
+  /* Scene 2: Canvas Game */
+  #scene2 {
+    padding: 0;
+  }
+
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .swipe-banner {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gold-1);
+    opacity: 0.78;
+    pointer-events: none;
+    text-align: center;
+    transition: opacity 0.4s ease;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Scene 3: Midnight Toast Finale */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .finale-card {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    max-width: 410px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 28px 24px 24px;
+    border-radius: 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+  }
+
+  .flutes-svg {
+    width: 112px;
+    height: 84px;
+    margin: 0 auto 10px;
+    display: block;
+  }
+
+  .photo-frame {
+    width: 132px;
+    height: 132px;
+    margin: 6px auto 16px;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(135deg, var(--gold-1), var(--gold-2), var(--gold-3));
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    display: none;
+  }
+
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: #14182a;
+  }
+
+  .finale-title {
+    font-size: 28px;
+    font-weight: normal;
+    line-height: 1.2;
+    background: linear-gradient(135deg, var(--gold-1), var(--gold-2), var(--gold-1));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 6px;
+  }
+
+  .finale-to {
+    font-size: 16px;
+    color: var(--gold-2);
+    font-style: italic;
+    margin-bottom: 14px;
+  }
+
+  .finale-message {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.62;
+    color: var(--text-main);
+    white-space: pre-wrap;
+    margin-bottom: 16px;
+    padding: 0 4px;
+  }
+
+  .finale-from {
+    font-size: 16px;
+    color: var(--gold-1);
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+
+  .finale-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .brand-footer {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    opacity: 0.78;
+    border-top: 1px solid rgba(212, 168, 67, 0.2);
+    padding-top: 12px;
+  }
+
+  .brand-footer a {
+    color: var(--gold-1);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--gold-2);
+  }
+
+  .toast-msg {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15, 20, 36, 0.92);
+    border: 1px solid var(--card-border);
+    color: var(--gold-1);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 50;
+  }
+
+  .toast-msg.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<!-- Top HUD -->
+<div class="top-bar">
+  <div class="pill" id="progressPill">🍾 <span id="popCount">0</span> / <span id="popGoal">7</span></div>
+  <button class="icon-btn" id="soundBtn" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
+</div>
+
+<!-- Scene 1: Intro -->
+<section class="scene active" id="scene1">
+  <div class="intro-card">
+    <div class="eyebrow">New Year 2027</div>
+    <h1 class="intro-title">Ready to Pop 2027?</h1>
+    <div class="recipient-line" id="introRecipient">For Someone Special</div>
+
+    <svg class="hero-art" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="foilGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#a87d22"/>
+          <stop offset="45%" stop-color="#f7e3a1"/>
+          <stop offset="100%" stop-color="#8c6618"/>
+        </linearGradient>
+        <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#112b1f"/>
+          <stop offset="35%" stop-color="#285943"/>
+          <stop offset="68%" stop-color="#143326"/>
+          <stop offset="100%" stop-color="#0b1b14"/>
+        </linearGradient>
+        <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="50%" stop-color="#cfd8e3"/>
+          <stop offset="100%" stop-color="#8e9aad"/>
+        </linearGradient>
+      </defs>
+      <!-- Glow behind bottle -->
+      <circle cx="100" cy="108" r="70" fill="#d4a843" opacity="0.12"/>
+      <!-- Bottle -->
+      <g transform="translate(100,112) rotate(-14) translate(-100,-112)">
+        <path d="M89 38 L111 38 L113 78 C126 90 128 106 128 122 L128 176 Q128 182 120 182 L80 182 Q72 182 72 176 L72 122 C72 106 74 90 87 78 Z" fill="url(#glassGrad)" stroke="#2c5f48" stroke-width="1"/>
+        <path d="M89 38 L111 38 L112 72 L88 72 Z" fill="url(#foilGrad)"/>
+        <rect x="85" y="34" width="30" height="8" rx="3" fill="url(#foilGrad)"/>
+        <rect x="78" y="112" width="44" height="38" rx="4" fill="#f7eed3"/>
+        <rect x="81" y="115" width="38" height="32" rx="3" fill="none" stroke="#c59732" stroke-width="1.2"/>
+        <text x="100" y="135" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#5b4110" font-weight="bold">2027</text>
+        <path d="M82 96 Q78 120 80 165" stroke="rgba(255,255,255,0.22)" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </g>
+      <!-- Brass Saber -->
+      <g class="saber-float">
+        <path d="M138 68 L178 44 L145 78 Z" fill="url(#bladeGrad)"/>
+        <line x1="141" y1="73" x2="178" y2="44" stroke="#ffffff" stroke-width="1.2"/>
+        <path d="M135 66 Q126 76 136 86" fill="none" stroke="url(#foilGrad)" stroke-width="4" stroke-linecap="round"/>
+        <rect x="122" y="79" width="16" height="6" rx="3" transform="rotate(-38 130 82)" fill="#4a3110"/>
+        <circle cx="152" cy="56" r="2.2" fill="#f7e3a1"/>
+      </g>
+      <!-- Sparkles -->
+      <path d="M52 56 L54 62 L60 64 L54 66 L52 72 L50 66 L44 64 L50 62 Z" fill="#f7e3a1"/>
+      <path d="M150 118 L151.5 122 L155.5 123.5 L151.5 125 L150 129 L148.5 125 L144.5 123.5 L148.5 122 Z" fill="#f7e3a1" opacity="0.85"/>
+    </svg>
+
+    <p class="hint-text">Swipe across the neck of each chilled bottle to pop the cork and reveal your toast.</p>
+    <button class="btn-gold" id="startBtn">⚔️ Draw the Saber</button>
+  </div>
+</section>
+
+<!-- Scene 2: Sabrage Slicer Game -->
+<section class="scene" id="scene2">
+  <canvas id="gameCanvas"></canvas>
+  <div class="swipe-banner" id="swipeBanner">Swipe across bottle necks to saber!</div>
+</section>
+
+<!-- Scene 3: Midnight Toast Finale -->
+<canvas id="confettiCanvas"></canvas>
+<section class="scene" id="scene3">
+  <div class="finale-card">
+    <svg class="flutes-svg" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g transform="translate(46,48) rotate(-14)">
+        <path d="M-12 -32 L12 -32 L9 0 Q0 8 -9 0 Z" fill="rgba(247,227,161,0.22)" stroke="#f7e3a1" stroke-width="1.6"/>
+        <path d="M-9 -12 L9 -12 L7.5 -1 Q0 6 -7.5 -1 Z" fill="rgba(243,208,120,0.75)"/>
+        <line x1="0" y1="5" x2="0" y2="30" stroke="#f7e3a1" stroke-width="1.6"/>
+        <ellipse cx="0" cy="30" rx="10" ry="2.6" fill="none" stroke="#f7e3a1" stroke-width="1.6"/>
+      </g>
+      <g transform="translate(74,48) rotate(14)">
+        <path d="M-12 -32 L12 -32 L9 0 Q0 8 -9 0 Z" fill="rgba(247,227,161,0.22)" stroke="#f7e3a1" stroke-width="1.6"/>
+        <path d="M-9 -12 L9 -12 L7.5 -1 Q0 6 -7.5 -1 Z" fill="rgba(243,208,120,0.75)"/>
+        <line x1="0" y1="5" x2="0" y2="30" stroke="#f7e3a1" stroke-width="1.6"/>
+        <ellipse cx="0" cy="30" rx="10" ry="2.6" fill="none" stroke="#f7e3a1" stroke-width="1.6"/>
+      </g>
+      <path d="M60 6 L62 12 L68 14 L62 16 L60 22 L58 16 L52 14 L58 12 Z" fill="#f7e3a1"/>
+      <circle cx="48" cy="18" r="2" fill="#f7e3a1"/>
+      <circle cx="72" cy="20" r="1.8" fill="#f7e3a1"/>
+    </svg>
+
+    <div class="photo-frame" id="photoFrame">
+      <img id="keepsakeImg" alt="Keepsake Photo">
+    </div>
+
+    <h2 class="finale-title">Cheers to 2027!</h2>
+    <div class="finale-to" id="finaleTo">Dearest Friend</div>
+    <p class="finale-message" id="finaleMessage">Wishing you sparkling moments, bold adventures, warm laughter, and effortless joy all through 2027.</p>
+    <div class="finale-from" id="finaleFrom">— With love</div>
+
+    <div class="finale-actions">
+      <button class="btn-gold" id="replayBtn">🍾 Pop Again</button>
+      <button class="btn-outline" id="copyBtn">📋 Copy Link</button>
+    </div>
+
+    <div class="brand-footer">
+      Crafted with ✨ by <a href="https://payhip.com/DeltaGamma/" target="_blank" rel="noopener">DeltaGamma Cards</a>
+    </div>
+  </div>
+</section>
+
+<div class="toast-msg" id="toastMsg">Link copied!</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ------------------------------------------------------------------
+  // 1. Decode Base64 ?c= Payload
+  // ------------------------------------------------------------------
+  const defaults = {
+    to: "Someone Special",
+    from: "Your Friend",
+    goal: 7,
+    theme: "midnight",
+    words: ["Joy", "Health", "Sparkle", "Laughter", "Peace", "Boldness", "Magic", "Grace", "Luck", "Wonder"],
+    msg: "May your 2027 overflow with sparkling moments, good health, warm laughter, and dreams coming true. Cheers to a brilliant year ahead!",
+    photo: "",
+    muted: false
+  };
+
+  function decodeConfig() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("c");
+      if (!raw) return Object.assign({}, defaults);
+      // Handle URL-safe base64 & UTF-8 characters
+      const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const jsonStr = new TextDecoder().decode(bytes);
+      const parsed = JSON.parse(jsonStr);
+      const words = Array.isArray(parsed.words)
+        ? parsed.words.filter(Boolean)
+        : (typeof parsed.words === "string"
+            ? parsed.words.split(",").map(s => s.trim()).filter(Boolean)
+            : defaults.words);
+      return {
+        to: (parsed.to || defaults.to).trim(),
+        from: (parsed.from || defaults.from).trim(),
+        goal: Math.min(12, Math.max(3, parseInt(parsed.goal, 10) || defaults.goal)),
+        theme: parsed.theme || defaults.theme,
+        words: words.length ? words : defaults.words,
+        msg: (parsed.msg || defaults.msg).trim(),
+        photo: (parsed.photo || "").trim(),
+        muted: Boolean(parsed.muted)
+      };
+    } catch (err) {
+      return Object.assign({}, defaults);
+    }
+  }
+
+  const cfg = decodeConfig();
+
+  // Apply Theme
+  if (cfg.theme === "emerald") document.body.classList.add("theme-emerald");
+  if (cfg.theme === "rose") document.body.classList.add("theme-rose");
+
+  // Populate UI Copy
+  const introRecipient = document.getElementById("introRecipient");
+  const popGoalEl = document.getElementById("popGoal");
+  const popCountEl = document.getElementById("popCount");
+  const finaleTo = document.getElementById("finaleTo");
+  const finaleMessage = document.getElementById("finaleMessage");
+  const finaleFrom = document.getElementById("finaleFrom");
+  const photoFrame = document.getElementById("photoFrame");
+  const keepsakeImg = document.getElementById("keepsakeImg");
+
+  introRecipient.textContent = "For " + cfg.to;
+  popGoalEl.textContent = cfg.goal;
+  finaleTo.textContent = "For " + cfg.to;
+  finaleMessage.textContent = cfg.msg;
+  finaleFrom.textContent = "— " + cfg.from;
+
+  if (cfg.photo && /^https?:\/\//i.test(cfg.photo)) {
+    keepsakeImg.src = cfg.photo;
+    keepsakeImg.onload = () => { photoFrame.style.display = "block"; };
+    keepsakeImg.onerror = () => { photoFrame.style.display = "none"; };
+  }
+
+  // ------------------------------------------------------------------
+  // 2. Web Audio API Synthesizer (Zero external files)
+  // ------------------------------------------------------------------
+  let audioCtx = null;
+  let muted = cfg.muted;
+  const soundBtn = document.getElementById("soundBtn");
+  soundBtn.textContent = muted ? "🔇" : "🔊";
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playWhoosh() {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const bufSize = Math.floor(audioCtx.sampleRate * 0.14);
+    const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1600, now);
+    filter.frequency.exponentialRampToValueAtTime(4200, now + 0.12);
+    filter.Q.value = 1.8;
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+    src.connect(filter).connect(gain).connect(audioCtx.destination);
+    src.start(now);
+  }
+
+  function playCorkPop() {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    // Low pitch-drop pop
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(210, now);
+    osc.frequency.exponentialRampToValueAtTime(58, now + 0.09);
+    oscGain.gain.setValueAtTime(0.32, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(oscGain).connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+
+    // Metallic sabrage ping
+    const ping = audioCtx.createOscillator();
+    const pingGain = audioCtx.createGain();
+    ping.type = "triangle";
+    ping.frequency.setValueAtTime(1920, now);
+    ping.frequency.exponentialRampToValueAtTime(1320, now + 0.18);
+    pingGain.gain.setValueAtTime(0.09, now);
+    pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    ping.connect(pingGain).connect(audioCtx.destination);
+    ping.start(now);
+    ping.stop(now + 0.21);
+
+    // Champagne fizz burst
+    const bufSize = Math.floor(audioCtx.sampleRate * 0.35);
+    const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.5);
+    const fizz = audioCtx.createBufferSource();
+    fizz.buffer = buffer;
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 3400;
+    const fizzGain = audioCtx.createGain();
+    fizzGain.gain.setValueAtTime(0.11, now + 0.03);
+    fizzGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+    fizz.connect(hp).connect(fizzGain).connect(audioCtx.destination);
+    fizz.start(now + 0.03);
+  }
+
+  function playFinaleChime() {
+    if (muted || !audioCtx) return;
+    const notes = [523.25, 659.25, 783.99, 987.77, 1046.50]; // C5 E5 G5 B5 C6
+    const now = audioCtx.currentTime;
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      const t = now + idx * 0.11;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 1.15);
+    });
+  }
+
+  soundBtn.addEventListener("click", () => {
+    ensureAudio();
+    muted = !muted;
+    soundBtn.textContent = muted ? "🔇" : "🔊";
+  });
+
+  // ------------------------------------------------------------------
+  // 3. Scene Management
+  // ------------------------------------------------------------------
+  const scene1 = document.getElementById("scene1");
+  const scene2 = document.getElementById("scene2");
+  const scene3 = document.getElementById("scene3");
+  const progressPill = document.getElementById("progressPill");
+  const swipeBanner = document.getElementById("swipeBanner");
+
+  function showScene(num) {
+    scene1.classList.toggle("active", num === 1);
+    scene2.classList.toggle("active", num === 2);
+    scene3.classList.toggle("active", num === 3);
+    progressPill.classList.toggle("visible", num === 2);
+  }
+
+  // ------------------------------------------------------------------
+  // 4. Scene 2: Champagne Sabrage Canvas Game
+  // ------------------------------------------------------------------
+  const gameCanvas = document.getElementById("gameCanvas");
+  const ctx = gameCanvas.getContext("2d");
+  let gw = window.innerWidth, gh = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resizeCanvases() {
+    gw = window.innerWidth;
+    gh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    gameCanvas.width = gw * dpr;
+    gameCanvas.height = gh * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    confCanvas.width = gw * dpr;
+    confCanvas.height = gh * dpr;
+    confCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  let bottles = [];
+  let particles = [];
+  let floatingWords = [];
+  let trail = [];
+  let isDrawing = false;
+  let gameRunning = false;
+  let popped = 0;
+  let wordIndex = 0;
+  let spawnTimer = 0;
+  let hitstop = 0;
+  let lastTime = 0;
+  let lastWhoosh = 0;
+  let rafId = null;
+
+  function resetGame() {
+    bottles = [];
+    particles = [];
+    floatingWords = [];
+    trail = [];
+    popped = 0;
+    wordIndex = 0;
+    spawnTimer = 0.25;
+    hitstop = 0;
+    popCountEl.textContent = "0";
+    swipeBanner.style.opacity = "0.85";
+  }
+
+  function spawnBottle() {
+    const isBonus = Math.random() < 0.18;
+    const x = gw * (0.2 + Math.random() * 0.6);
+    const vx = (gw * 0.5 - x) * (0.28 + Math.random() * 0.35);
+    const peakHeight = gh * (0.28 + Math.random() * 0.22);
+    const gravity = 460;
+    const vy = -Math.sqrt(2 * gravity * (gh + 90 - peakHeight));
+
+    bottles.push({
+      x,
+      y: gh + 90,
+      vx,
+      vy,
+      gravity,
+      angle: (Math.random() - 0.5) * 0.25,
+      vAngle: (Math.random() - 0.5) * 1.1,
+      scale: Math.min(1.05, Math.max(0.76, gw / 460)),
+      sliced: false,
+      corkOff: null,
+      isBonus
+    });
+  }
+
+  function drawBottle(b) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.angle);
+    ctx.scale(b.scale, b.scale);
+
+    if (b.isBonus) {
+      // Golden star bonus
+      ctx.fillStyle = b.sliced ? "rgba(247,227,161,0.3)" : "#f7e3a1";
+      ctx.shadowColor = "#f7e3a1";
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 28 : 12;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    // Soft glow behind neck to cue slicing target
+    if (!b.sliced) {
+      const g = ctx.createRadialGradient(0, -48, 2, 0, -48, 36);
+      g.addColorStop(0, "rgba(247, 227, 161, 0.35)");
+      g.addColorStop(1, "rgba(247, 227, 161, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, -48, 36, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bottle body
+    const bodyGrad = ctx.createLinearGradient(-26, 0, 26, 0);
+    bodyGrad.addColorStop(0, "#0f281d");
+    bodyGrad.addColorStop(0.35, "#2b634a");
+    bodyGrad.addColorStop(0.7, "#163829");
+    bodyGrad.addColorStop(1, "#0a1c14");
+
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(-11, -34);
+    ctx.lineTo(11, -34);
+    ctx.bezierCurveTo(13, -18, 26, -8, 26, 12);
+    ctx.lineTo(26, 56);
+    ctx.quadraticCurveTo(26, 62, 19, 62);
+    ctx.lineTo(-19, 62);
+    ctx.quadraticCurveTo(-26, 62, -26, 56);
+    ctx.lineTo(-26, 12);
+    ctx.bezierCurveTo(-26, -8, -13, -18, -11, -34);
+    ctx.closePath();
+    ctx.fill();
+
+    // Foil collar (if not sliced)
+    if (!b.sliced) {
+      const foil = ctx.createLinearGradient(-12, 0, 12, 0);
+      foil.addColorStop(0, "#9e751d");
+      foil.addColorStop(0.45, "#f7e3a1");
+      foil.addColorStop(1, "#8c6618");
+      ctx.fillStyle = foil;
+      ctx.beginPath();
+      ctx.roundRect(-12, -64, 24, 34, 4);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(-14, -68, 28, 8, 3);
+      ctx.fill();
+    } else {
+      // Foaming neck after sabrage
+      ctx.fillStyle = "rgba(255, 248, 225, 0.9)";
+      ctx.beginPath();
+      ctx.ellipse(0, -34, 11, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Label
+    ctx.fillStyle = "#f7eed3";
+    ctx.beginPath();
+    ctx.roundRect(-19, 8, 38, 28, 3);
+    ctx.fill();
+    ctx.strokeStyle = "#c59732";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-16, 11, 32, 22);
+    ctx.fillStyle = "#5b4110";
+    ctx.font = "bold 9px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("2027", 0, 26);
+
+    // Highlight streak
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-16, 2);
+    ctx.lineTo(-16, 48);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Flying cork piece
+    if (b.corkOff) {
+      ctx.save();
+      ctx.translate(b.corkOff.x, b.corkOff.y);
+      ctx.rotate(b.corkOff.angle);
+      ctx.fillStyle = "#d4a843";
+      ctx.fillRect(-10 * b.scale, -14 * b.scale, 20 * b.scale, 24 * b.scale);
+      ctx.restore();
+    }
+  }
+
+  function spawnFizz(x, y, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+      const spd = 90 + Math.random() * 260;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 2 + Math.random() * 4,
+        life: 0.55 + Math.random() * 0.45,
+        maxLife: 1,
+        color: Math.random() < 0.4 ? "#ffffff" : (Math.random() < 0.7 ? "#f7e3a1" : "#d4a843")
+      });
+    }
+  }
+
+  function spawnFloatingWord(x, y, text) {
+    floatingWords.push({
+      x: Math.min(gw - 70, Math.max(70, x)),
+      y: Math.max(90, y - 20),
+      text,
+      life: 1.35,
+      maxLife: 1.35
+    });
+  }
+
+  function triggerSlice(b, cutX, cutY) {
+    if (b.sliced) return;
+    b.sliced = true;
+    playCorkPop();
+    hitstop = 0.04;
+    swipeBanner.style.opacity = "0";
+
+    if (b.isBonus) {
+      spawnFizz(b.x, b.y, 26);
+      spawnFloatingWord(b.x, b.y, "✨ Cheers!");
+      return;
+    }
+
+    b.corkOff = {
+      x: b.x,
+      y: b.y - 44 * b.scale,
+      vx: (Math.random() > 0.5 ? 1 : -1) * (140 + Math.random() * 120),
+      vy: -260 - Math.random() * 110,
+      angle: b.angle,
+      vAngle: (Math.random() > 0.5 ? 1 : -1) * 7
+    };
+
+    spawnFizz(b.x, b.y - 36 * b.scale, 32);
+
+    const w = cfg.words[wordIndex % cfg.words.length];
+    wordIndex++;
+    spawnFloatingWord(cutX, cutY, w);
+
+    popped++;
+    popCountEl.textContent = String(popped);
+
+    if (popped >= cfg.goal) {
+      setTimeout(() => {
+        gameRunning = false;
+        showScene(3);
+        playFinaleChime();
+        startConfetti();
+      }, 650);
+    }
+  }
+
+  function checkSliceSegment(x1, y1, x2, y2) {
+    for (const b of bottles) {
+      if (b.sliced) continue;
+      // Forgiving hitbox centered near upper bottle neck (or star center)
+      const tx = b.x + (b.isBonus ? 0 : Math.sin(b.angle) * 32 * b.scale);
+      const ty = b.y - (b.isBonus ? 0 : Math.cos(b.angle) * 32 * b.scale);
+      const hitRadius = (b.isBonus ? 42 : 52) * b.scale;
+
+      // Distance from point (tx, ty) to segment (x1,y1)-(x2,y2)
+      const dx = x2 - x1, dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      let t = lenSq === 0 ? 0 : ((tx - x1) * dx + (ty - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      const cx = x1 + t * dx;
+      const cy = y1 + t * dy;
+      const dist = Math.hypot(tx - cx, ty - cy);
+      if (dist <= hitRadius) {
+        triggerSlice(b, cx, cy);
+      }
+    }
+  }
+
+  function gameLoop(ts) {
+    if (!gameRunning) return;
+    if (!lastTime) lastTime = ts;
+    let dt = Math.min(0.05, (ts - lastTime) / 1000);
+    lastTime = ts;
+
+    if (hitstop > 0) {
+      hitstop -= dt;
+      rafId = requestAnimationFrame(gameLoop);
+      return;
+    }
+
+    ctx.clearRect(0, 0, gw, gh);
+
+    // Spawn pacing
+    spawnTimer -= dt;
+    if (spawnTimer <= 0 && popped < cfg.goal) {
+      spawnBottle();
+      if (popped > 1 && Math.random() < 0.35 && bottles.filter(b => !b.sliced).length < 2) {
+        setTimeout(() => { if (gameRunning && popped < cfg.goal) spawnBottle(); }, 280);
+      }
+      spawnTimer = 1.25 + Math.random() * 0.7;
+    }
+
+    // Update & draw bottles
+    for (let i = bottles.length - 1; i >= 0; i--) {
+      const b = bottles[i];
+      b.vy += b.gravity * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.angle += b.vAngle * dt;
+
+      if (b.corkOff) {
+        b.corkOff.vy += 520 * dt;
+        b.corkOff.x += b.corkOff.vx * dt;
+        b.corkOff.y += b.corkOff.vy * dt;
+        b.corkOff.angle += b.corkOff.vAngle * dt;
+      }
+
+      drawBottle(b);
+
+      if (b.y > gh + 160 && b.vy > 0) {
+        bottles.splice(i, 1);
+      }
+    }
+
+    // Update & draw fizz particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.vy += 320 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Update & draw floating toast words
+    for (let i = floatingWords.length - 1; i >= 0; i--) {
+      const fw = floatingWords[i];
+      fw.y -= 48 * dt;
+      fw.life -= dt;
+      if (fw.life <= 0) {
+        floatingWords.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, fw.life / fw.maxLife);
+      ctx.font = "italic bold 24px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f7e3a1";
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = 10;
+      ctx.fillText(fw.text, fw.x, fw.y);
+      ctx.restore();
+    }
+
+    // Draw tapered gold saber trail
+    for (let i = trail.length - 1; i >= 0; i--) {
+      trail[i].life -= dt;
+      if (trail[i].life <= 0) trail.splice(i, 1);
+    }
+    if (trail.length > 1) {
+      for (let i = 1; i < trail.length; i++) {
+        const p0 = trail[i - 1], p1 = trail[i];
+        const ratio = p1.life / 0.22;
+        ctx.save();
+        ctx.strokeStyle = `rgba(247, 227, 161, ${Math.max(0, ratio)})`;
+        ctx.lineWidth = Math.max(1.5, ratio * 8);
+        ctx.lineCap = "round";
+        ctx.shadowColor = "#f7e3a1";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    rafId = requestAnimationFrame(gameLoop);
+  }
+
+  function pointerPos(e) {
+    const rect = gameCanvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  gameCanvas.addEventListener("pointerdown", (e) => {
+    if (!gameRunning) return;
+    ensureAudio();
+    isDrawing = true;
+    const pos = pointerPos(e);
+    trail.push({ x: pos.x, y: pos.y, life: 0.22 });
+  });
+
+  gameCanvas.addEventListener("pointermove", (e) => {
+    if (!isDrawing || !gameRunning) return;
+    const pos = pointerPos(e);
+    const prev = trail.length ? trail[trail.length - 1] : pos;
+    trail.push({ x: pos.x, y: pos.y, life: 0.22 });
+    if (Math.hypot(pos.x - prev.x, pos.y - prev.y) > 4) {
+      checkSliceSegment(prev.x, prev.y, pos.x, pos.y);
+      const now = performance.now();
+      if (now - lastWhoosh > 180) {
+        playWhoosh();
+        lastWhoosh = now;
+      }
+    }
+  });
+
+  window.addEventListener("pointerup", () => { isDrawing = false; });
+  window.addEventListener("pointercancel", () => { isDrawing = false; });
+
+  // ------------------------------------------------------------------
+  // 5. Scene 3: Golden Confetti & Bubbles
+  // ------------------------------------------------------------------
+  const confCanvas = document.getElementById("confettiCanvas");
+  const confCtx = confCanvas.getContext("2d");
+  let confItems = [];
+  let confActive = false;
+
+  function startConfetti() {
+    confItems = [];
+    for (let i = 0; i < 65; i++) {
+      confItems.push({
+        x: Math.random() * gw,
+        y: Math.random() * gh - gh,
+        vx: (Math.random() - 0.5) * 35,
+        vy: 45 + Math.random() * 85,
+        size: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 4,
+        bubble: Math.random() < 0.35,
+        color: Math.random() < 0.5 ? "#f7e3a1" : (Math.random() < 0.75 ? "#d4a843" : "#fff9e6")
+      });
+    }
+    if (!confActive) {
+      confActive = true;
+      confettiLoop();
+    }
+  }
+
+  function confettiLoop() {
+    if (!confActive) return;
+    confCtx.clearRect(0, 0, gw, gh);
+    for (const c of confItems) {
+      c.x += c.vx * 0.016;
+      c.y += (c.bubble ? -c.vy * 0.65 : c.vy) * 0.016;
+      c.rot += c.vRot * 0.016;
+
+      if (!c.bubble && c.y > gh + 20) {
+        c.y = -20;
+        c.x = Math.random() * gw;
+      }
+      if (c.bubble && c.y < -20) {
+        c.y = gh + 20;
+        c.x = Math.random() * gw;
+      }
+
+      confCtx.save();
+      confCtx.translate(c.x, c.y);
+      confCtx.rotate(c.rot);
+      if (c.bubble) {
+        confCtx.strokeStyle = "rgba(247, 227, 161, 0.55)";
+        confCtx.lineWidth = 1.2;
+        confCtx.beginPath();
+        confCtx.arc(0, 0, c.size, 0, Math.PI * 2);
+        confCtx.stroke();
+      } else {
+        confCtx.fillStyle = c.color;
+        confCtx.globalAlpha = 0.85;
+        confCtx.fillRect(-c.size / 2, -c.size, c.size, c.size * 1.8);
+      }
+      confCtx.restore();
+    }
+    requestAnimationFrame(confettiLoop);
+  }
+
+  // ------------------------------------------------------------------
+  // 6. Controls
+  // ------------------------------------------------------------------
+  document.getElementById("startBtn").addEventListener("click", () => {
+    ensureAudio();
+    resetGame();
+    showScene(2);
+    gameRunning = true;
+    lastTime = 0;
+    rafId = requestAnimationFrame(gameLoop);
+  });
+
+  document.getElementById("replayBtn").addEventListener("click", () => {
+    ensureAudio();
+    confActive = false;
+    confCtx.clearRect(0, 0, gw, gh);
+    resetGame();
+    showScene(2);
+    gameRunning = true;
+    lastTime = 0;
+    rafId = requestAnimationFrame(gameLoop);
+  });
+
+  const toastMsg = document.getElementById("toastMsg");
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      toastMsg.textContent = "Card link copied!";
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      toastMsg.textContent = "Card link copied!";
+    }
+    toastMsg.classList.add("show");
+    setTimeout(() => toastMsg.classList.remove("show"), 2000);
+  });
+
+  window.addEventListener("resize", resizeCanvases);
+  resizeCanvases();
+})();
+</script>
+</body>
+</html>
