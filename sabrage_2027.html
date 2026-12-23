@@ -542,7 +542,7 @@
 
     <div class="finale-actions">
       <button class="btn-gold" id="replayBtn">🍾 Pop Again</button>
-      <button class="btn-outline" id="copyBtn">📋 Copy Link</button>
+
     </div>
 
     <div class="brand-footer">
@@ -551,7 +551,7 @@
   </div>
 </section>
 
-<div class="toast-msg" id="toastMsg">Link copied!</div>
+
 
 <script>
 (function () {
@@ -562,7 +562,7 @@
   // ------------------------------------------------------------------
   const defaults = {
     to: "Someone Special",
-    from: "Your Friend",
+    from: "DeltaGamma",
     goal: 7,
     theme: "midnight",
     words: ["Joy", "Health", "Sparkle", "Laughter", "Peace", "Boldness", "Magic", "Grace", "Luck", "Wonder"],
@@ -1262,24 +1262,8 @@
     rafId = requestAnimationFrame(gameLoop);
   });
 
-  const toastMsg = document.getElementById("toastMsg");
-  document.getElementById("copyBtn").addEventListener("click", async () => {
-    const url = window.location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      toastMsg.textContent = "Card link copied!";
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = url;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      toastMsg.textContent = "Card link copied!";
-    }
-    toastMsg.classList.add("show");
-    setTimeout(() => toastMsg.classList.remove("show"), 2000);
-  });
+
+
 
   window.addEventListener("resize", resizeCanvases);
   resizeCanvases();
