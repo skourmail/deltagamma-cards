@@ -196,7 +196,7 @@ Wishing you wonder, courage, and light in every new chapter.</textarea>
     <details>
       <summary>Hosted Card URL Settings</summary>
       <label for="baseUrl">Hosted card.html URL</label>
-      <input id="baseUrl" type="url" value="https://yourusername.github.io/whatsapp-cards/butterfly_card.html" />
+      <input id="baseUrl" type="url" value="https://skourmail.github.io/deltagamma-cards/butterfly_card.html" />
     </details>
 
     <div class="actions">
@@ -236,7 +236,7 @@ Wishing you wonder, courage, and light in every new chapter.</textarea>
         title: titleInput.value.trim() || "Welcome to 2027",
         message: messageInput.value.trim()
       };
-      const base = baseUrlInput.value.trim() || "https://skourmail.github.io/whatsapp-cards/card.html";
+      const base = baseUrlInput.value.trim() || "https://skourmail.github.io/deltagamma-cards/butterfly_card.html";
       const separator = base.includes("?") ? "&" : "?";
       const cardUrl = `${base}${separator}c=${encodeUtf8Base64(payload)}`;
       const waMessage = `✨ Happy New Year 2027${payload.to ? `, ${payload.to}` : ""}! Tap the cocoon three times to reveal your New Year note:\n${cardUrl}`;
