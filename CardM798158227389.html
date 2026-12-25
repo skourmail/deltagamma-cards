@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Christmas Card Maker — WhatsApp URL Builder</title>
+  <style>
+    :root {
+      --bg: #1c0307;
+      --panel: #2d060d;
+      --gold: #d4af37;
+      --gold-light: #fff0b8;
+      --cream: #f8f1e1;
+      --wa: #1f8a4c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #4d0815, var(--bg) 70%);
+      color: var(--cream);
+      font-family: Georgia, "Palatino Linotype", serif;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 400;
+      color: var(--gold-light);
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: rgba(212, 175, 55, 0.85);
+      margin: 6px 0 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 14px 0 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(15, 1, 4, 0.65);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
+    }
+
+    textarea { min-height: 92px; resize: vertical; }
+
+    details {
+      margin-top: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      font-family: inherit;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-wa {
+      background: var(--wa);
+      color: #fff;
+      border-color: #2ecc71;
+    }
+
+    .btn-copy {
+      background: linear-gradient(135deg, var(--gold), #997416);
+      color: #1a0206;
+    }
+
+    .btn-preview {
+      background: transparent;
+      color: var(--gold-light);
+    }
+
+    .output-box {
+      margin-top: 16px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      word-break: break-all;
+      color: rgba(248, 241, 225, 0.85);
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #9be8b5;
+      text-align: center;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Christmas Card Maker</h1>
+    <p class="subtitle">Personalize &amp; share your formal maroon-and-gold card on WhatsApp</p>
+
+    <details>
+      <summary>Hosted Card URL Settings</summary>
+      <label for="baseUrl">Card File URL (your GitHub Pages URL)</label>
+      <input type="url" id="baseUrl" value="https://YOUR-USERNAME.github.io/YOUR-REPO/card.html">
+    </details>
+
+    <label for="headline">Headline</label>
+    <input type="text" id="headline" value="Merry Christmas">
+
+    <label for="recipient">Recipient Greeting</label>
+    <input type="text" id="recipient" value="Dear Valued Friend &amp; Colleague,">
+
+    <label for="message">Formal Message</label>
+    <textarea id="message">May the warmth and peace of this Christmas season bring joy to your home, gratitude to your heart, and continued success throughout the coming year.</textarea>
+
+    <label for="signature">Sign-off / Signature</label>
+    <input type="text" id="signature" value="With warmest regards, From All of Us">
+
+    <div class="output-box" id="linkPreview">Generating link...</div>
+
+    <div class="actions">
+      <!-- Live anchor tag avoids mobile popup blockers -->
+      <a id="waLink" class="btn btn-wa" href="#" target="_blank" rel="noopener">Send via WhatsApp</a>
+      <button type="button" class="btn btn-copy" id="copyBtn">Copy Message &amp; Link</button>
+      <a id="previewLink" class="btn btn-preview" href="#" target="_blank" rel="noopener">Preview Card</a>
+    </div>
+    <p class="status" id="status"></p>
+  </main>
+
+  <script>
+    (function () {
+      const els = {
+        baseUrl: document.getElementById("baseUrl"),
+        headline: document.getElementById("headline"),
+        recipient: document.getElementById("recipient"),
+        message: document.getElementById("message"),
+        signature: document.getElementById("signature"),
+        linkPreview: document.getElementById("linkPreview"),
+        waLink: document.getElementById("waLink"),
+        previewLink: document.getElementById("previewLink"),
+        copyBtn: document.getElementById("copyBtn"),
+        status: document.getElementById("status")
+      };
+
+      // UTF-8 safe Base64 encoder (handles emojis & international characters)
+      function encodePayload(obj) {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        let binary = "";
+        bytes.forEach((b) => (binary += String.fromCharCode(b)));
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      let fullMessage = "";
+
+      function updateLinks() {
+        const base = els.baseUrl.value.trim();
+        const payload = {
+          h: els.headline.value.trim(),
+          t: els.recipient.value.trim(),
+          m: els.message.value.trim(),
+          s: els.signature.value.trim()
+        };
+        const token = encodePayload(payload);
+        const sep = base.includes("?") ? "&" : "?";
+        const cardUrl = `${base}${sep}c=${token}`;
+
+        fullMessage = `${payload.h}\n\n${payload.t}\n${payload.m}\n\n${cardUrl}`;
+
+        els.linkPreview.textContent = cardUrl;
+        els.waLink.href = `https://wa.me/?text=${encodeURIComponent(fullMessage)}`;
+        els.previewLink.href = cardUrl;
+      }
+
+      [els.baseUrl, els.headline, els.recipient, els.message, els.signature].forEach((input) => {
+        input.addEventListener("input", updateLinks);
+      });
+
+      els.copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(fullMessage);
+          els.status.textContent = "Copied! Ready to paste into WhatsApp.";
+        } catch (err) {
+          // Fallback for restricted mobile webviews
+          const ta = document.createElement("textarea");
+          ta.value = fullMessage;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          els.status.textContent = "Copied! Ready to paste into WhatsApp.";
+        }
+        setTimeout(() => (els.status.textContent = ""), 3000);
+      });
+
+      updateLinks();
+    })();
+  </script>
+</body>
+</html>
